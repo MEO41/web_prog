@@ -1,8 +1,74 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using VetKlinik.Web.Models
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as Klinik;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 mb-4 bg-success-subtle rounded-3">
+    <h1 class="display-6">Dostunuzun sağlığı için doğru adres 🐶🐱</h1>
+    <p class="lead mb-3">Online randevu alın, evcil hayvanınızın aşı takvimini ve muayene geçmişini tek yerden izleyin.</p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-success btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
+        <a class="btn btn-outline-success btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+    }
+    else if (User.IsInRole(Roller.Uye))
+    {
+        <a class="btn btn-success btn-lg" asp-controller="Randevu" asp-action="Create">Randevu Al</a>
+    }
+</div>
+
+@if (klinik is not null)
+{
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">@klinik.Ad</h2>
+                <p class="mb-1">📍 @klinik.Adres</p>
+                <p class="mb-1">📞 @klinik.Telefon</p>
+                @if (!string.IsNullOrEmpty(klinik.Eposta)) { <p class="mb-0">✉️ @klinik.Eposta</p> }
+            </div></div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">Çalışma Saatleri</h2>
+                <table class="table table-sm mb-0">
+                    @foreach (var c in klinik.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
+                    {
+                        <tr><td>@c.Gun.GunAdi()</td><td>@c.AcilisSaati.ToString("HH:mm") - @c.KapanisSaati.ToString("HH:mm")</td></tr>
+                    }
+                </table>
+            </div></div>
+        </div>
+    </div>
+}
+
+<h2 class="h4">Hizmetlerimiz</h2>
+<div class="row g-3 mb-4">
+    @foreach (var h in hizmetler)
+    {
+        <div class="col-sm-6 col-lg-4">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6">@h.Ad</h3>
+                <p class="text-muted small mb-2">@h.Aciklama</p>
+                <span class="badge bg-secondary">@h.SureDakika dk</span>
+                <span class="badge bg-success">@h.Ucret.Para()</span>
+            </div></div>
+        </div>
+    }
+</div>
+
+<h2 class="h4">Hekimlerimiz</h2>
+<div class="row g-3">
+    @foreach (var v in veterinerler)
+    {
+        <div class="col-md-6">
+            <div class="card h-100"><div class="card-body">
+                <h3 class="h6">@v.Unvan @v.AdSoyad</h3>
+                @foreach (var u in v.Uzmanliklar) { <span class="badge bg-info text-dark me-1">@u.Ad</span> }
+            </div></div>
+        </div>
+    }
 </div>
