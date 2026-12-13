@@ -1,0 +1,22 @@
+@model List<Hizmet>
+@{ ViewData["Title"] = "Hizmetler"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Hizmetler</h1>
+    <a class="btn btn-success" asp-action="Create">+ Yeni Hizmet</a>
+</div>
+<table class="table table-hover align-middle">
+    <thead><tr><th>Hizmet</th><th>Klinik</th><th>Süre</th><th>Ücret</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var h in Model)
+    {
+        <tr>
+            <td>@h.Ad<div class="text-muted small">@h.Aciklama</div></td><td>@h.Klinik?.Ad</td><td>@h.SureDakika dk</td><td>@h.Ucret.Para()</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@h.Id">Detay</a>
+                <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@h.Id">Düzenle</a>
+                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@h.Id">Sil</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,9 @@
+@model Veteriner
+@{ ViewData["Title"] = "Veteriner Sil"; }
+<h1 class="h3 text-danger">Veteriner Sil</h1>
+<p><strong>@Model.AdSoyad</strong> kaydını silmek istediğinize emin misiniz? (Giriş hesabı silinmez, yalnızca hekim kaydı kalkar.)</p>
+<form asp-action="Delete" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button class="btn btn-danger" type="submit">Evet, sil</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+</form>

@@ -1,0 +1,44 @@
+@model Veteriner
+@{ ViewData["Title"] = "Müsaitlik"; }
+<h1 class="h3 mb-1">Müsaitlik Saatleri</h1>
+<p class="text-muted">@Model.Unvan @Model.AdSoyad — hayvan sahipleri yalnızca bu aralıklara randevu alabilir.</p>
+<div class="row g-4">
+    <div class="col-md-6">
+        <table class="table align-middle">
+            <thead><tr><th>Gün</th><th>Saat aralığı</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var m in Model.MusaitlikSaatleri.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati))
+            {
+                <tr>
+                    <td>@m.Gun.GunAdi()</td><td>@m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</td>
+                    <td class="text-end">
+                        <form asp-action="MusaitlikSil" asp-route-id="@Model.Id" method="post" class="d-inline">
+                            <input type="hidden" name="musaitlikId" value="@m.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.MusaitlikSaatleri.Any()) { <tr><td colspan="3" class="text-muted">Henüz aralık tanımlı değil.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Yeni aralık ekle</h2>
+            <form asp-action="MusaitlikEkle" asp-route-id="@Model.Id" method="post">
+                <div class="mb-2"><label class="form-label">Gün</label>
+                    <select name="gun" class="form-select">
+                        @foreach (var g in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
+                        { <option value="@((int)g)">@g.GunAdi()</option> }
+                    </select></div>
+                <div class="row">
+                    <div class="col mb-2"><label class="form-label">Başlangıç</label><input type="time" name="baslangic" class="form-control" value="09:00" required /></div>
+                    <div class="col mb-2"><label class="form-label">Bitiş</label><input type="time" name="bitis" class="form-control" value="12:00" required /></div>
+                </div>
+                <button class="btn btn-success" type="submit">Ekle</button>
+            </form>
+        </div></div>
+    </div>
+</div>
+<a class="btn btn-outline-secondary mt-3" asp-action="Index">Listeye dön</a>

@@ -1,0 +1,14 @@
+@model Veteriner
+@{ ViewData["Title"] = Model.AdSoyad; }
+<h1 class="h3">@Model.Unvan @Model.AdSoyad</h1>
+<dl class="row">
+    <dt class="col-sm-3">Klinik</dt><dd class="col-sm-9">@Model.Klinik?.Ad</dd>
+    <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">@Model.Telefon</dd>
+    <dt class="col-sm-3">Giriş hesabı</dt><dd class="col-sm-9">@(Model.Kullanici?.Email ?? "Tanımlı değil")</dd>
+    <dt class="col-sm-3">Uzmanlıklar</dt><dd class="col-sm-9">@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad))</dd>
+    <dt class="col-sm-3">Hizmetler</dt><dd class="col-sm-9">@string.Join(", ", Model.Hizmetler.Select(h => h.Ad))</dd>
+</dl>
+<h2 class="h5">Müsaitlik</h2>
+<ul>@foreach (var m in Model.MusaitlikSaatleri.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati)) { <li>@m.Gun.GunAdi(): @m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</li> }</ul>
+<a class="btn btn-outline-primary" asp-action="Musaitlik" asp-route-id="@Model.Id">Müsaitliği düzenle</a>
+<a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>

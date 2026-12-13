@@ -1,0 +1,23 @@
+@model List<VetKlinik.Web.ViewModels.CalismaSaatiSatiri>
+@{ ViewData["Title"] = "Çalışma Saatleri"; var klinik = (Klinik)ViewBag.Klinik; }
+<h1 class="h3 mb-1">Çalışma Saatleri</h1>
+<p class="text-muted">@klinik.Ad — kapalı günlerin işaretini kaldırın.</p>
+<form asp-action="CalismaSaatleri" asp-route-id="@klinik.Id" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <table class="table align-middle" style="max-width:640px">
+        <thead><tr><th>Gün</th><th>Açık</th><th>Açılış</th><th>Kapanış</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            <tr>
+                <td>@Model[i].Gun.GunAdi()<input type="hidden" name="satirlar[@i].Gun" value="@((int)Model[i].Gun)" /></td>
+                <td><input type="checkbox" class="form-check-input" name="satirlar[@i].Acik" value="true" @(Model[i].Acik ? "checked" : "") /><input type="hidden" name="satirlar[@i].Acik" value="false" /></td>
+                <td><input type="time" class="form-control" name="satirlar[@i].Acilis" value="@Model[i].Acilis.ToString("HH:mm")" /></td>
+                <td><input type="time" class="form-control" name="satirlar[@i].Kapanis" value="@Model[i].Kapanis.ToString("HH:mm")" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <button class="btn btn-success" type="submit">Kaydet</button>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@klinik.Id">Vazgeç</a>
+</form>

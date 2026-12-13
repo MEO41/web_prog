@@ -1,0 +1,40 @@
+@model VetKlinik.Web.ViewModels.AdminOzetModel
+@{ ViewData["Title"] = "Yönetim Paneli"; }
+<h1 class="h3 mb-3">Yönetim Paneli</h1>
+<div class="row g-3 mb-4">
+    @foreach (var (baslik, deger, bag) in new[] {
+        ("Klinik", Model.KlinikSayisi, "Klinik"), ("Hizmet", Model.HizmetSayisi, "Hizmet"),
+        ("Veteriner", Model.VeterinerSayisi, "Veteriner"), ("Evcil Hayvan", Model.HayvanSayisi, "EvcilHayvan") })
+    {
+        <div class="col-6 col-lg-3"><a class="text-decoration-none" asp-controller="@bag" asp-action="Index">
+            <div class="card stat-kart text-center"><div class="card-body"><div class="display-6 text-success">@deger</div><div class="text-muted">@baslik</div></div></div></a></div>
+    }
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between"><h2 class="h5">Onay bekleyen randevular <span class="badge bg-warning text-dark">@Model.BekleyenRandevu</span></h2>
+            <a asp-controller="Randevu" asp-action="Index">Tümü</a></div>
+        <table class="table table-sm align-middle">
+            @foreach (var r in Model.Bekleyenler)
+            {
+                <tr>
+                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td><td>@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad</td><td>@r.Veteriner?.AdSoyad</td>
+                    <td class="text-end text-nowrap">
+                        <form asp-controller="Randevu" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Onayla</button></form>
+                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">Detay</a>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Bekleyenler.Any()) { <tr><td class="text-muted">Bekleyen randevu yok.</td></tr> }
+        </table>
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h5">Hizmet bazlı rapor</h2>
+        <p class="text-muted small mb-1">Onaylanan ve tamamlanan randevular (REST API: <code>/api/raporlar/hizmet-ozeti</code>)</p>
+        <table class="table table-sm">
+            <thead><tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Ciro</th></tr></thead>
+            @foreach (var r in Model.Rapor) { <tr><td>@r.Hizmet</td><td class="text-end">@r.RandevuSayisi</td><td class="text-end">@r.Ciro.Para()</td></tr> }
+            @if (!Model.Rapor.Any()) { <tr><td colspan="3" class="text-muted">Henüz veri yok.</td></tr> }
+        </table>
+    </div>
+</div>

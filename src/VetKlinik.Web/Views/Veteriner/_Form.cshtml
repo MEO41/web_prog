@@ -1,0 +1,36 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model VetKlinik.Web.ViewModels.VeterinerFormModel
+@{
+    var uzmanliklar = (List<Uzmanlik>)ViewBag.Uzmanliklar;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="KlinikId" class="form-label"></label><select asp-for="KlinikId" class="form-select" asp-items="(SelectList)ViewBag.Klinikler"><option value="">Seçiniz...</option></select><span asp-validation-for="KlinikId" class="text-danger"></span></div>
+<div class="row">
+    <div class="col-md-6 mb-3"><label asp-for="AdSoyad" class="form-label"></label><input asp-for="AdSoyad" class="form-control" /><span asp-validation-for="AdSoyad" class="text-danger"></span></div>
+    <div class="col-md-3 mb-3"><label asp-for="Unvan" class="form-label"></label><input asp-for="Unvan" class="form-control" placeholder="Uzm. Vet. Hek." /><span asp-validation-for="Unvan" class="text-danger"></span></div>
+    <div class="col-md-3 mb-3"><label asp-for="Telefon" class="form-label"></label><input asp-for="Telefon" class="form-control" /><span asp-validation-for="Telefon" class="text-danger"></span></div>
+</div>
+<div class="mb-3">
+    <label class="form-label">@Html.DisplayNameFor(m => m.UzmanlikIdleri)</label><br />
+    @foreach (var u in uzmanliklar)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@u.Id" id="uz@(u.Id)" @(Model.UzmanlikIdleri.Contains(u.Id) ? "checked" : "") />
+            <label class="form-check-label" for="uz@(u.Id)">@u.Ad</label>
+        </div>
+    }
+    <input asp-for="YeniUzmanliklar" class="form-control mt-2" placeholder="Örn: Kardiyoloji, Diş Hekimliği" />
+    <span asp-validation-for="YeniUzmanliklar" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label class="form-label">@Html.DisplayNameFor(m => m.HizmetIdleri)</label><br />
+    @foreach (var h in hizmetler)
+    {
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@h.Id" id="hz@(h.Id)" @(Model.HizmetIdleri.Contains(h.Id) ? "checked" : "") />
+            <label class="form-check-label" for="hz@(h.Id)">@h.Ad</label>
+        </div>
+    }
+    <div class="form-text">Yalnızca hekimin kliniğine ait hizmetler kaydedilir.</div>
+</div>

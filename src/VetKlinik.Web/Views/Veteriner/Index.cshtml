@@ -1,0 +1,26 @@
+@model List<Veteriner>
+@{ ViewData["Title"] = "Veterinerler"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veteriner Hekimler</h1>
+    <a class="btn btn-success" asp-action="Create">+ Yeni Veteriner</a>
+</div>
+<table class="table table-hover align-middle">
+    <thead><tr><th>Hekim</th><th>Klinik</th><th>Uzmanlıklar</th><th>Hizmetler</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var v in Model)
+    {
+        <tr>
+            <td>@v.Unvan @v.AdSoyad<div class="text-muted small">@v.Telefon</div></td>
+            <td>@v.Klinik?.Ad</td>
+            <td>@foreach (var u in v.Uzmanliklar) { <span class="badge bg-info text-dark me-1">@u.Ad</span> }</td>
+            <td class="small">@string.Join(", ", v.Hizmetler.Select(h => h.Ad))</td>
+            <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@v.Id">Detay</a>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Musaitlik" asp-route-id="@v.Id">Müsaitlik</a>
+                <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
+                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@v.Id">Sil</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

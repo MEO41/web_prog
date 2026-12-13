@@ -1,0 +1,22 @@
+@model Klinik
+@{ ViewData["Title"] = Model.Ad; }
+<h1 class="h3">@Model.Ad</h1>
+<p class="text-muted">@Model.Adres · @Model.Telefon @Model.Eposta</p>
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="d-flex justify-content-between"><h2 class="h5">Çalışma Saatleri</h2><a asp-action="CalismaSaatleri" asp-route-id="@Model.Id">Düzenle</a></div>
+        <table class="table table-sm">
+        @foreach (var c in Model.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
+        {
+            <tr><td>@c.Gun.GunAdi()</td><td>@c.AcilisSaati.ToString("HH:mm") - @c.KapanisSaati.ToString("HH:mm")</td></tr>
+        }
+        </table>
+    </div>
+    <div class="col-md-7">
+        <h2 class="h5">Hizmetler</h2>
+        <ul>@foreach (var h in Model.Hizmetler) { <li>@h.Ad — @h.SureDakika dk, @h.Ucret.Para()</li> }</ul>
+        <h2 class="h5">Veterinerler</h2>
+        <ul>@foreach (var v in Model.Veterinerler) { <li>@v.Unvan @v.AdSoyad</li> }</ul>
+    </div>
+</div>
+<a class="btn btn-outline-secondary mt-3" asp-action="Index">Listeye dön</a>

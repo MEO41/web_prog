@@ -1,0 +1,13 @@
+@model Klinik
+@{ ViewData["Title"] = "Klinik Sil"; }
+<h1 class="h3 text-danger">Klinik Sil</h1>
+<p><strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?</p>
+@if (Model.Hizmetler.Count > 0 || Model.Veterinerler.Count > 0)
+{
+    <div class="alert alert-warning">Bu klinikte @Model.Hizmetler.Count hizmet ve @Model.Veterinerler.Count hekim kayıtlı; önce onlar silinmeden klinik silinemez.</div>
+}
+<form asp-action="Delete" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button class="btn btn-danger" type="submit">Evet, sil</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+</form>
