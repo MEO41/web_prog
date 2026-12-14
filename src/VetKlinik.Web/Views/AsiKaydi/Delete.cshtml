@@ -1,0 +1,9 @@
+@model AsiKaydi
+@{ ViewData["Title"] = "Aşı Sil"; }
+<h1 class="h3 text-danger">Aşı Kaydını Sil</h1>
+<p><strong>@Model.EvcilHayvan?.Ad</strong> için <strong>@Model.AsiAdi</strong> (@Model.UygulamaTarihi.ToString("dd.MM.yyyy")) kaydı silinecek.</p>
+<form asp-action="Delete" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button class="btn btn-danger" type="submit">Evet, sil</button>
+    <a class="btn btn-outline-secondary" asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">Vazgeç</a>
+</form>

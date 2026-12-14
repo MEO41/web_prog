@@ -1,0 +1,23 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model EvcilHayvan
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+@if (User.IsInRole(Roller.Admin))
+{
+    <div class="mb-3"><label asp-for="SahipId" class="form-label">Sahip</label><select asp-for="SahipId" class="form-select" asp-items="(SelectList)ViewBag.Sahipler"><option value="">Seçiniz...</option></select><span asp-validation-for="SahipId" class="text-danger"></span></div>
+}
+<div class="row">
+    <div class="col-md-6 mb-3"><label asp-for="Ad" class="form-label"></label><input asp-for="Ad" class="form-control" /><span asp-validation-for="Ad" class="text-danger"></span></div>
+    <div class="col-md-6 mb-3"><label asp-for="Tur" class="form-label"></label><select asp-for="Tur" class="form-select" asp-items="Html.GetEnumSelectList<HayvanTuru>()"></select></div>
+</div>
+<div class="row">
+    <div class="col-md-5 mb-3"><label asp-for="Irk" class="form-label"></label><input asp-for="Irk" class="form-control" /><span asp-validation-for="Irk" class="text-danger"></span></div>
+    <div class="col-md-4 mb-3"><label asp-for="DogumTarihi" class="form-label"></label><input asp-for="DogumTarihi" class="form-control" type="date" /><span asp-validation-for="DogumTarihi" class="text-danger"></span></div>
+    <div class="col-md-3 mb-3"><label asp-for="Kilo" class="form-label"></label><input asp-for="Kilo" class="form-control" /><span asp-validation-for="Kilo" class="text-danger"></span></div>
+</div>
+<div class="mb-3">
+    <label class="form-label">Fotoğraf (isteğe bağlı, en fazla 2 MB)</label>
+    @if (!string.IsNullOrEmpty(Model.FotografYolu)) { <div class="mb-2"><img src="@Model.FotografYolu" class="hayvan-foto-kucuk" alt="Mevcut fotoğraf" /> <span class="text-muted small">Yeni dosya seçerseniz değişir.</span></div> }
+    <input type="file" name="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <span class="text-danger field-validation-valid" data-valmsg-for="fotograf" data-valmsg-replace="true"></span>
+    @if (ViewData.ModelState["fotograf"]?.Errors.Count > 0) { <div class="text-danger">@ViewData.ModelState["fotograf"]!.Errors[0].ErrorMessage</div> }
+</div>
