@@ -1,0 +1,61 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu";
+    var yonetebilir = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var sahipVeyaAdmin = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
+}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <h1 class="h3 mb-0">Randevu #@Model.Id <span class="badge @Model.Durum.Rozet() fs-6">@Model.Durum.Ad()</span></h1>
+</div>
+<div class="row"><div class="col-lg-8">
+<dl class="row">
+    <dt class="col-sm-4">Evcil hayvan</dt><dd class="col-sm-8"><a asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a> (sahip: @Model.EvcilHayvan?.Sahip?.AdSoyad)</dd>
+    <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.Hizmet?.Ad</dd>
+    <dt class="col-sm-4">Veteriner</dt><dd class="col-sm-8">@Model.Veteriner?.Unvan @Model.Veteriner?.AdSoyad</dd>
+    <dt class="col-sm-4">Tarih / saat</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") – @Model.BitisZamani.ToString("HH:mm") (@Model.SureDakika dk)</dd>
+    <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Ucret.Para()</dd>
+    @if (!string.IsNullOrEmpty(Model.Aciklama)) { <dt class="col-sm-4">Sahibin notu</dt><dd class="col-sm-8">@Model.Aciklama</dd> }
+    @if (!string.IsNullOrEmpty(Model.RedNedeni)) { <dt class="col-sm-4">Red nedeni</dt><dd class="col-sm-8 text-danger">@Model.RedNedeni</dd> }
+    <dt class="col-sm-4">Oluşturulma</dt><dd class="col-sm-8">@Model.OlusturmaZamani.ToString("dd.MM.yyyy HH:mm")</dd>
+</dl>
+@if (Model.MuayeneNotu is not null)
+{
+    <div class="card mb-3"><div class="card-header">Muayene Notu</div><div class="card-body">
+        @if (!string.IsNullOrEmpty(Model.MuayeneNotu.Tani)) { <p class="mb-1"><strong>Tanı:</strong> @Model.MuayeneNotu.Tani</p> }
+        @if (!string.IsNullOrEmpty(Model.MuayeneNotu.Tedavi)) { <p class="mb-1"><strong>Tedavi:</strong> @Model.MuayeneNotu.Tedavi</p> }
+        <p class="mb-0" style="white-space:pre-line">@Model.MuayeneNotu.Notlar</p>
+    </div></div>
+}
+
+<div class="d-flex flex-wrap gap-2">
+    @if (yonetebilir && Model.Durum == RandevuDurumu.Bekliyor)
+    {
+        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post"><button class="btn btn-success">Onayla</button></form>
+        <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#redForm">Reddet...</button>
+    }
+    @if (yonetebilir && Model.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+    {
+        <a class="btn btn-info" asp-action="Tamamla" asp-route-id="@Model.Id">@(Model.MuayeneNotu is null ? "Muayene Notu Gir / Tamamla" : "Muayene Notunu Düzenle")</a>
+    }
+    @if (sahipVeyaAdmin && Model.Durum == RandevuDurumu.Bekliyor || User.IsInRole(Roller.Admin) && Model.Durum == RandevuDurumu.Onaylandi)
+    {
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Tarih/Hekim Değiştir</a>
+    }
+    @if (sahipVeyaAdmin && Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi)
+    {
+        <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?');"><button class="btn btn-outline-secondary">İptal Et</button></form>
+    }
+    @if (User.IsInRole(Roller.Admin)) { <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a> }
+    <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+</div>
+@if (yonetebilir && Model.Durum == RandevuDurumu.Bekliyor)
+{
+    <div class="collapse mt-3" id="redForm">
+        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="card card-body">
+            <label class="form-label" for="neden">Red nedeni (isteğe bağlı)</label>
+            <input class="form-control mb-2" id="neden" name="neden" maxlength="500" />
+            <div><button class="btn btn-danger">Randevuyu Reddet</button></div>
+        </form>
+    </div>
+}
+</div></div>

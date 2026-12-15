@@ -1,0 +1,51 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model VetKlinik.Web.ViewModels.RandevuFormModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+}
+<h1 class="h3 mb-3">Randevu Al</h1>
+<form asp-action="Create" method="post" id="randevuForm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="mb-3">
+                <label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" class="form-select" asp-items="(SelectList)ViewBag.Hayvanlar"><option value="0">Seçiniz...</option></select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                @if (!((SelectList)ViewBag.Hayvanlar).Any()) { <div class="form-text text-danger">Önce <a asp-controller="EvcilHayvan" asp-action="Create">bir evcil hayvan ekleyin</a>.</div> }
+            </div>
+            <div class="mb-3">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" class="form-select">
+                    <option value="0">Seçiniz...</option>
+                    @foreach (var h in hizmetler) { <option value="@h.Id" selected="@(Model.HizmetId == h.Id)">@h.Ad — @h.SureDakika dk, @h.Ucret.Para()</option> }
+                </select>
+                <span asp-validation-for="HizmetId" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="tarih">Tarih</label>
+                <input type="date" id="tarih" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.Baslangic?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="Şikâyet veya eklemek istedikleriniz"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <label class="form-label">Uygun hekim ve saatler</label>
+            <div id="slotlar"><p class="text-muted">Hizmet ve tarih seçin.</p></div>
+            <input type="hidden" asp-for="VeterinerId" value="" />
+            <input type="hidden" asp-for="Baslangic" value="" />
+            <span asp-validation-for="VeterinerId" class="text-danger d-block"></span>
+            <span asp-validation-for="Baslangic" class="text-danger d-block"></span>
+            <div class="mt-3 p-2 bg-light rounded">Seçiminiz: <strong id="secimOzeti">Henüz saat seçilmedi.</strong></div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button class="btn btn-success" type="submit">Randevu Talebi Gönder</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /><script src="~/js/randevu.js" asp-append-version="true"></script> }
