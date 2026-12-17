@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Auth;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Mcp;
 using VetKlinik.Web.Models;
 using VetKlinik.Web.Services;
 
@@ -65,6 +66,10 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true) // her istek kendi kimliğiyle işlenir
+    .WithTools<VetKlinikTools>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -113,5 +118,8 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+// MCP ucu: yalnızca kimliği doğrulanmış kullanıcılar (Basic veya çerez).
+app.MapMcp("/mcp").RequireAuthorization("ApiKullanicisi");
 
 app.Run();
