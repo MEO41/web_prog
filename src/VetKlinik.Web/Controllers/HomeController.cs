@@ -21,9 +21,19 @@ public class HomeController(ApplicationDbContext db) : Controller
     // 403/404 gibi durum kodları için ortak sayfa (UseStatusCodePagesWithReExecute buraya yönlendirir).
     public IActionResult Durum(int kod)
     {
+        // Adres çubuğundan gelen değer geçersiz HTTP durumu üretmesin (ör. ?kod=1 veya 99999).
+        if (kod is < 400 or > 599) kod = 404;
         Response.StatusCode = kod;
         ViewBag.Kod = kod;
         return View();
+    }
+
+    // Rol yetmediğinde (cookie AccessDeniedPath) gösterilen Türkçe 403 sayfası.
+    public IActionResult Yasak()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        ViewBag.Kod = 403;
+        return View("Durum");
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

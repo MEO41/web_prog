@@ -24,7 +24,9 @@ public class HayvanService(ApplicationDbContext db) : IHayvanService
         var id = kullanici.FindFirstValue(ClaimTypes.NameIdentifier);
         if (kullanici.IsInRole(Roller.Admin)) return db.EvcilHayvanlar;
         if (kullanici.IsInRole(Roller.Veteriner))
-            return db.EvcilHayvanlar.Where(e => e.Randevular.Any(r => r.Veteriner!.KullaniciId == id));
+            // Reddedilen veya iptal edilen randevu hekime o hayvanın kaydını açmaz; yalnızca gerçek hastalar.
+            return db.EvcilHayvanlar.Where(e => e.Randevular.Any(r => r.Veteriner!.KullaniciId == id
+                && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)));
         return db.EvcilHayvanlar.Where(e => e.SahipId == id);
     }
 

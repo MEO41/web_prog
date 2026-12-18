@@ -34,7 +34,13 @@ public class EvcilHayvanController(
             .Include(e => e.Randevular).ThenInclude(r => r.MuayeneNotu)
             .AsSplitQuery()
             .FirstOrDefaultAsync(e => e.Id == id);
-        return hayvan is null ? NotFound() : View(hayvan);
+        if (hayvan is null) return NotFound();
+
+        // Başka hekimlerin yazdığı muayene notları ve randevuları veterinere gösterilmez
+        // (hayvan değişiklik izlenmeden yüklendi, bu atama veritabanına yazılmaz).
+        if (User.IsInRole(Roller.Veteriner) && !User.IsInRole(Roller.Admin))
+            hayvan.Randevular = hayvan.Randevular.Where(r => r.Veteriner?.KullaniciId == KullaniciId).ToList();
+        return View(hayvan);
     }
 
     [Authorize(Roles = $"{Roller.Uye},{Roller.Admin}")]
@@ -130,7 +136,9 @@ public class EvcilHayvanController(
     {
         // SahipId formdan değil sunucuda atanır; bu alanın otomatik doğrulamasını (zorunlu) atla.
         ModelState.Remove(nameof(EvcilHayvan.SahipId));
-        if (string.IsNullOrEmpty(model.SahipId) || await kullanicilar.FindByIdAsync(model.SahipId) is null)
+        var sahip = string.IsNullOrEmpty(model.SahipId) ? null : await kullanicilar.FindByIdAsync(model.SahipId);
+        // Sahip yalnızca "Üye" rolündeki bir hesap olabilir (veteriner/admin hesabı hayvan sahibi yapılamaz).
+        if (sahip is null || !await kullanicilar.IsInRoleAsync(sahip, Roller.Uye))
             ModelState.AddModelError(nameof(EvcilHayvan.SahipId), "Geçerli bir sahip seçin.");
         if (model.DogumTarihi > DateOnly.FromDateTime(DateTime.Today))
             ModelState.AddModelError(nameof(EvcilHayvan.DogumTarihi), "Doğum tarihi gelecekte olamaz.");
@@ -140,7 +148,22 @@ public class EvcilHayvanController(
                 ModelState.AddModelError("fotograf", "Yalnızca jpg, png veya webp yüklenebilir.");
             else if (fotograf.Length > EnFazlaFotografBayti)
                 ModelState.AddModelError("fotograf", "Fotoğraf en fazla 2 MB olabilir.");
+            else if (!await GercektenResimMi(fotograf))
+                ModelState.AddModelError("fotograf", "Dosya geçerli bir resim değil.");
         }
+    }
+
+    // Uzantıya değil dosyanın ilk baytlarına (JPEG/PNG/WebP imzası) bakılır; adı .png olan HTML reddedilir.
+    private static async Task<bool> GercektenResimMi(IFormFile dosya)
+    {
+        var b = new byte[12];
+        await using var akis = dosya.OpenReadStream();
+        var okunan = await akis.ReadAsync(b);
+        if (okunan < 12) return false;
+        var jpeg = b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF;
+        var png = b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47;
+        var webp = b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P';
+        return jpeg || png || webp;
     }
 
     private async Task<string?> FotografKaydet(IFormFile? dosya)

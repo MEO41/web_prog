@@ -29,9 +29,10 @@ public class RaporService(ApplicationDbContext db) : IRaporService
         }
 
         // SQLite decimal toplamını SQL'de yapamadığı için gruplamayı bellekte tamamlıyoruz.
-        var satirlar = await sorgu.Select(r => new { Hizmet = r.Hizmet!.Ad, r.Ucret }).ToListAsync();
-        return satirlar.GroupBy(x => x.Hizmet)
-            .Select(g => new HizmetRaporuDto(g.Key, g.Count(), g.Sum(x => x.Ucret)))
+        // Hizmet adı değil Id'ye göre gruplanır: iki klinikte aynı adlı hizmet tek satırda birleşmesin.
+        var satirlar = await sorgu.Select(r => new { r.HizmetId, Hizmet = r.Hizmet!.Ad, r.Ucret }).ToListAsync();
+        return satirlar.GroupBy(x => x.HizmetId)
+            .Select(g => new HizmetRaporuDto(g.First().Hizmet, g.Count(), g.Sum(x => x.Ucret)))
             .OrderByDescending(x => x.Ciro).ToList();
     }
 }

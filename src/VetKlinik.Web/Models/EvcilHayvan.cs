@@ -22,7 +22,7 @@ public class EvcilHayvan
     public ApplicationUser? Sahip { get; set; }
 
     [Required(ErrorMessage = "Hayvanın adı zorunludur.")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Adı")]
     public string Ad { get; set; } = string.Empty;
 
@@ -30,7 +30,7 @@ public class EvcilHayvan
     public HayvanTuru Tur { get; set; }
 
     [Required(ErrorMessage = "Irk zorunludur.")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Irkı")]
     public string Irk { get; set; } = string.Empty;
 
@@ -43,7 +43,7 @@ public class EvcilHayvan
     public decimal Kilo { get; set; }
 
     // wwwroot altındaki fotoğraf dosyasının yolu (isteğe bağlı).
-    [StringLength(250)]
+    [StringLength(250, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     public string? FotografYolu { get; set; }
 
     public ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();

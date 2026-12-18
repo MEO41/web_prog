@@ -37,6 +37,12 @@ public class VeterinerController(ApplicationDbContext db, UserManager<Applicatio
     {
         if (!string.IsNullOrWhiteSpace(model.HesapEposta) && string.IsNullOrWhiteSpace(model.HesapParola))
             ModelState.AddModelError(nameof(model.HesapParola), "Hesap oluşturmak için parola da girilmelidir.");
+        if (model.KlinikId is int kid && !await db.Klinikler.AnyAsync(k => k.Id == kid))
+            ModelState.AddModelError(nameof(model.KlinikId), "Geçerli bir klinik seçin.");
+        if (!string.IsNullOrWhiteSpace(model.HesapParola) && string.IsNullOrWhiteSpace(model.HesapEposta))
+            ModelState.AddModelError(nameof(model.HesapEposta), "Parola girildiyse e-posta da girilmelidir.");
+        if (!string.IsNullOrWhiteSpace(model.HesapEposta) && await kullanicilar.FindByEmailAsync(model.HesapEposta) is not null)
+            ModelState.AddModelError(nameof(model.HesapEposta), "Bu e-posta adresiyle zaten bir hesap var.");
         if (!ModelState.IsValid)
         {
             await ListeleriYukle();
@@ -64,7 +70,18 @@ public class VeterinerController(ApplicationDbContext db, UserManager<Applicatio
         }
 
         db.Veterinerler.Add(vet);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Hekim kaydı yazılamadıysa yetim bir "Veteriner" hesabı kalmasın.
+            if (vet.Kullanici is not null) await kullanicilar.DeleteAsync(vet.Kullanici);
+            ModelState.AddModelError("", "Veteriner kaydedilemedi. Girdiğiniz bilgileri kontrol edip tekrar deneyin.");
+            await ListeleriYukle();
+            return View(model);
+        }
         Basari("Veteriner eklendi. Müsaitlik saatlerini tanımlamayı unutmayın.");
         return RedirectToAction(nameof(Musaitlik), new { id = vet.Id });
     }
@@ -90,6 +107,8 @@ public class VeterinerController(ApplicationDbContext db, UserManager<Applicatio
         // Hesap alanları yalnızca ekleme formunda vardır.
         ModelState.Remove(nameof(model.HesapEposta));
         ModelState.Remove(nameof(model.HesapParola));
+        if (model.KlinikId is int kid && !await db.Klinikler.AnyAsync(k => k.Id == kid))
+            ModelState.AddModelError(nameof(model.KlinikId), "Geçerli bir klinik seçin.");
         if (!ModelState.IsValid)
         {
             await ListeleriYukle();
@@ -138,6 +157,11 @@ public class VeterinerController(ApplicationDbContext db, UserManager<Applicatio
     public async Task<IActionResult> MusaitlikEkle(int id, DayOfWeek gun, TimeOnly baslangic, TimeOnly bitis)
     {
         if (!await db.Veterinerler.AnyAsync(v => v.Id == id)) return NotFound();
+        if (!Enum.IsDefined(gun))
+        {
+            Hata("Geçerli bir gün seçin.");
+            return RedirectToAction(nameof(Musaitlik), new { id });
+        }
         if (bitis <= baslangic)
         {
             Hata("Bitiş saati başlangıçtan sonra olmalıdır.");
@@ -173,9 +197,17 @@ public class VeterinerController(ApplicationDbContext db, UserManager<Applicatio
         vet.AdSoyad = model.AdSoyad; vet.Unvan = model.Unvan; vet.Telefon = model.Telefon;
 
         var uzmanliklar = await db.Uzmanliklar.Where(u => model.UzmanlikIdleri.Contains(u.Id)).ToListAsync();
+        var tr = new System.Globalization.CultureInfo("tr-TR");
+        var tumUzmanliklar = await db.Uzmanliklar.ToListAsync();
         foreach (var ad in (model.YeniUzmanliklar ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var varOlan = await db.Uzmanliklar.FirstOrDefaultAsync(u => u.Ad == ad) ?? new Uzmanlik { Ad = ad };
+            // "cerrahi" ile "Cerrahi" aynı uzmanlıktır; aynı ad iki kez yazılsa da tek kayıt oluşur.
+            var varOlan = tumUzmanliklar.FirstOrDefault(u => string.Compare(u.Ad, ad, tr, System.Globalization.CompareOptions.IgnoreCase) == 0);
+            if (varOlan is null)
+            {
+                varOlan = new Uzmanlik { Ad = ad };
+                tumUzmanliklar.Add(varOlan);
+            }
             if (!uzmanliklar.Contains(varOlan)) uzmanliklar.Add(varOlan);
         }
         vet.Uzmanliklar.Clear();

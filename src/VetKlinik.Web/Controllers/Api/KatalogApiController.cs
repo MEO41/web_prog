@@ -48,12 +48,13 @@ public class KatalogApiController(ApplicationDbContext db, IRandevuService rande
 
     /// <summary>Belirli bir tarihte, seçilen hizmet için uygun hekimleri ve boş saatlerini getirir.</summary>
     [HttpGet("uygun-hekimler")]
-    public async Task<ActionResult<List<UygunHekimDto>>> UygunHekimler([FromQuery] int hizmetId, [FromQuery] DateOnly tarih)
+    public async Task<ActionResult<List<UygunHekimDto>>> UygunHekimler(
+        [FromQuery] int hizmetId, [FromQuery] DateOnly tarih, [FromQuery] int? haricRandevuId = null)
     {
         if (hizmetId <= 0 || tarih == default)
             return BadRequest(new { hata = "hizmetId ve tarih (yyyy-MM-dd) zorunludur." });
         if (!await db.Hizmetler.AnyAsync(h => h.Id == hizmetId))
             return NotFound(new { hata = $"{hizmetId} numaralı hizmet bulunamadı." });
-        return await randevular.UygunHekimleriGetirAsync(hizmetId, tarih);
+        return await randevular.UygunHekimleriGetirAsync(hizmetId, tarih, haricRandevuId);
     }
 }

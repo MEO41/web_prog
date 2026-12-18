@@ -54,9 +54,9 @@ public class RegisterModel(
         var sonuc = await kullanicilar.CreateAsync(kullanici, Input.Password);
         if (!sonuc.Succeeded)
         {
-            foreach (var hata in sonuc.Errors)
-                ModelState.AddModelError(string.Empty, hata.Code is "DuplicateUserName" or "DuplicateEmail"
-                    ? "Bu e-posta adresiyle zaten bir hesap var." : hata.Description);
+            // DuplicateUserName ve DuplicateEmail birlikte gelir; aynı mesajı bir kez göster.
+            foreach (var mesaj in sonuc.Errors.Select(h => h.Description).Distinct())
+                ModelState.AddModelError(string.Empty, mesaj);
             return Page();
         }
 

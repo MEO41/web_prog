@@ -28,16 +28,24 @@ public class LoginModel(SignInManager<ApplicationUser> girisYoneticisi) : PageMo
         public bool RememberMe { get; set; }
     }
 
-    public void OnGet(string? returnUrl = null) => ReturnUrl = returnUrl ?? Url.Content("~/");
+    public void OnGet(string? returnUrl = null) => ReturnUrl = YerelAdres(returnUrl);
+
+    // Dış bir adres verilirse (open redirect denemesi) ana sayfaya düşer; 500 hatası vermez.
+    private string YerelAdres(string? adres) => Url.IsLocalUrl(adres) ? adres! : Url.Content("~/");
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
-        returnUrl ??= Url.Content("~/");
+        returnUrl = YerelAdres(returnUrl);
         ReturnUrl = returnUrl;
         if (!ModelState.IsValid) return Page();
 
-        var sonuc = await girisYoneticisi.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+        var sonuc = await girisYoneticisi.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
         if (sonuc.Succeeded) return LocalRedirect(returnUrl);
+        if (sonuc.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "Çok fazla hatalı deneme yapıldı. Hesap birkaç dakika kilitlendi, sonra tekrar deneyin.");
+            return Page();
+        }
 
         ModelState.AddModelError(string.Empty, "E-posta veya parola hatalı.");
         return Page();

@@ -15,16 +15,16 @@ public class Veteriner
     public ApplicationUser? Kullanici { get; set; }
 
     [Required(ErrorMessage = "Ad soyad zorunludur.")]
-    [StringLength(100)]
+    [StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Ad Soyad")]
     public string AdSoyad { get; set; } = string.Empty;
 
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Unvan")]
     public string? Unvan { get; set; }
 
     [Phone(ErrorMessage = "Geçerli bir telefon numarası girin.")]
-    [StringLength(20)]
+    [StringLength(20, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     public string? Telefon { get; set; }
 
     // Çoka-çok: bir hekimin birden çok uzmanlığı ve verebildiği birden çok hizmet olabilir.

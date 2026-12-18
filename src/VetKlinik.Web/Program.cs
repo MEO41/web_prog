@@ -27,11 +27,13 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
         options.Password.RequireNonAlphanumeric = false;
     })
     .AddRoles<IdentityRole>()
+    .AddErrorDescriber<TurkceIdentityHatalari>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // API ve MCP isteklerinde giriş sayfasına yönlendirme yerine 401/403 dönülür (istemci tarayıcı değil).
 builder.Services.ConfigureApplicationCookie(o =>
 {
+    o.AccessDeniedPath = "/Home/Yasak";
     static bool ApiMi(PathString yol) => yol.StartsWithSegments("/api") || yol.StartsWithSegments("/mcp");
     var yonlendirme = o.Events.OnRedirectToLogin;
     var yasak = o.Events.OnRedirectToAccessDenied;
@@ -64,7 +66,22 @@ builder.Services.AddScoped<IHayvanService, HayvanService>();
 builder.Services.AddScoped<IRaporService, RaporService>();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o =>
+{
+    // Model bağlama hataları (boş sayı, geçersiz değer) varsayılan olarak İngilizce; Türkçeleştirildi.
+    var m = o.ModelBindingMessageProvider;
+    m.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    m.SetMissingBindRequiredValueAccessor(ad => $"{ad} alanı zorunludur.");
+    m.SetMissingKeyOrValueAccessor(() => "Değer zorunludur.");
+    m.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi zorunludur.");
+    m.SetValueIsInvalidAccessor(deger => $"'{deger}' değeri geçersiz.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} alanı için geçersiz.");
+    m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} alanı için girilen değer geçersiz.");
+    m.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' değeri geçersiz.");
+    m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçersiz.");
+    m.SetNonPropertyValueMustBeANumberAccessor(() => "Sayı girilmelidir.");
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} alanı sayı olmalıdır.");
+});
 
 builder.Services.AddMcpServer()
     .WithHttpTransport(o => o.Stateless = true) // her istek kendi kimliğiyle işlenir
@@ -86,6 +103,16 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// Temel tarayıcı güvenlik başlıkları (içerik türü tahmini, iframe içine gömme, referrer sızıntısı).
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "DENY";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    await next();
+});
 
 // Sayfa isteklerinde 403/404 gibi boş yanıtlar yerine Türkçe bir bilgi sayfası gösterilir.
 // API ve MCP yolları hariçtir: orada istemci JSON/durum kodunu bekler.

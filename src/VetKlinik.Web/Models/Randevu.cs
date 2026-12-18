@@ -42,11 +42,11 @@ public class Randevu
     [Display(Name = "Durum")]
     public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Sahibin Notu")]
     public string? Aciklama { get; set; }
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Red Nedeni")]
     public string? RedNedeni { get; set; }
 

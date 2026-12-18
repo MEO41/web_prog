@@ -46,8 +46,18 @@ public class RandevuApiController(IRandevuService randevular, IHayvanService hay
         var hayvanVar = await hayvanlar.ErisilebilirHayvanlar(User).AnyAsync(e => e.Id == dto.EvcilHayvanId);
         if (!hayvanVar) return NotFound(new { hata = $"{dto.EvcilHayvanId} numaralı evcil hayvan bulunamadı." });
 
-        var sonuc = await randevular.OlusturAsync(dto.EvcilHayvanId, dto.HizmetId, dto.VeterinerId, dto.Baslangic, dto.Aciklama);
-        if (!sonuc.Basarili) return Conflict(new { hata = sonuc.Hata });
+        var sonuc = await randevular.OlusturAsync(dto.EvcilHayvanId, dto.HizmetId, dto.VeterinerId, dto.Baslangic!.Value, dto.Aciklama);
+        if (!sonuc.Basarili)
+        {
+            // 404: kayıt yok, 400: geçersiz istek (geçmiş zaman, hekim hizmeti vermiyor...), 409: çakışma.
+            var hata = new { hata = sonuc.Hata };
+            return sonuc.Tur switch
+            {
+                HataTuru.Bulunamadi => NotFound(hata),
+                HataTuru.Gecersiz => BadRequest(hata),
+                _ => Conflict(hata)
+            };
+        }
 
         var kayit = await hayvanlar.ErisilebilirRandevular(User).AsNoTracking()
             .Include(x => x.EvcilHayvan).Include(x => x.Hizmet).Include(x => x.Veteriner)

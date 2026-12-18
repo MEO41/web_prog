@@ -38,8 +38,10 @@ public class RandevuOlusturDto
     [Range(1, int.MaxValue, ErrorMessage = "Veteriner seçilmelidir.")]
     public int VeterinerId { get; set; }
 
-    public DateTime Baslangic { get; set; }
+    // Zorunlu: boş bırakılırsa 400 döner (eskiden 0001-01-01 olarak okunup "geçmiş zaman" hatası veriyordu).
+    [Required(ErrorMessage = "Başlangıç zamanı zorunludur.")]
+    public DateTime? Baslangic { get; set; }
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "Açıklama en fazla 500 karakter olabilir.")]
     public string? Aciklama { get; set; }
 }

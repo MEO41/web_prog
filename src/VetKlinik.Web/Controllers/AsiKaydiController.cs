@@ -97,6 +97,8 @@ public class AsiKaydiController(ApplicationDbContext db, IHayvanService hayvanla
     private void Dogrula(AsiKaydi model)
     {
         ModelState.Remove(nameof(AsiKaydi.EvcilHayvan));
+        if (model.UygulamaTarihi == default)
+            ModelState.AddModelError(nameof(AsiKaydi.UygulamaTarihi), "Yapıldığı tarih zorunludur.");
         if (model.SonrakiDozTarihi is DateOnly sonraki && sonraki <= model.UygulamaTarihi)
             ModelState.AddModelError(nameof(AsiKaydi.SonrakiDozTarihi), "Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır.");
         if (model.UygulamaTarihi > DateOnly.FromDateTime(DateTime.Today))

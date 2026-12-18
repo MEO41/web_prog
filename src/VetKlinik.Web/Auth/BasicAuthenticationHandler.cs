@@ -39,8 +39,12 @@ public class BasicAuthenticationHandler(
         }
 
         var kullanici = await kullaniciYoneticisi.FindByEmailAsync(eposta);
-        if (kullanici is null || !await kullaniciYoneticisi.CheckPasswordAsync(kullanici, parola))
+        if (kullanici is null)
             return AuthenticateResult.Fail("E-posta veya parola hatalı.");
+        // lockoutOnFailure: hatalı denemeler sayılır; 5 yanlıştan sonra hesap birkaç dakika kilitlenir (kaba kuvveti yavaşlatır).
+        var giris = await girisYoneticisi.CheckPasswordSignInAsync(kullanici, parola, lockoutOnFailure: true);
+        if (!giris.Succeeded)
+            return AuthenticateResult.Fail(giris.IsLockedOut ? "Hesap geçici olarak kilitlendi." : "E-posta veya parola hatalı.");
 
         // Rol claim'leri de dahil tam kimlik üretilir; [Authorize(Roles=...)] çalışır.
         var kimlik = await girisYoneticisi.CreateUserPrincipalAsync(kullanici);

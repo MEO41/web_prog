@@ -12,21 +12,21 @@ public class VeterinerFormModel
     public int? KlinikId { get; set; }
 
     [Required(ErrorMessage = "Ad soyad zorunludur.")]
-    [StringLength(100)]
+    [StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Ad Soyad")]
     public string AdSoyad { get; set; } = string.Empty;
 
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     public string? Unvan { get; set; }
 
     [Phone(ErrorMessage = "Geçerli bir telefon numarası girin.")]
-    [StringLength(20)]
+    [StringLength(20, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     public string? Telefon { get; set; }
 
     [Display(Name = "Uzmanlık Alanları")]
     public List<int> UzmanlikIdleri { get; set; } = [];
 
-    [StringLength(200)]
+    [StringLength(200, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Yeni uzmanlıklar (virgülle ayırın)")]
     public string? YeniUzmanliklar { get; set; }
 
@@ -64,7 +64,7 @@ public class RandevuFormModel
     [Display(Name = "Randevu Zamanı")]
     public DateTime? Baslangic { get; set; }
 
-    [StringLength(500)]
+    [StringLength(500, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Notunuz")]
     public string? Aciklama { get; set; }
 }

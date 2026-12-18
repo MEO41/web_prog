@@ -8,7 +8,7 @@ namespace VetKlinik.Web.Models;
 public class ApplicationUser : IdentityUser
 {
     [Required(ErrorMessage = "Ad soyad zorunludur.")]
-    [StringLength(100)]
+    [StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Ad Soyad")]
     public string AdSoyad { get; set; } = string.Empty;
 

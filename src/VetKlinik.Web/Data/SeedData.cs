@@ -90,7 +90,44 @@ public static class SeedData
         karabas.AsiKayitlari.Add(new AsiKaydi { AsiAdi = "Karma Aşı (DHPPi)", UygulamaTarihi = bugun.AddMonths(-10), SonrakiDozTarihi = bugun.AddMonths(2) });
         db.EvcilHayvanlar.AddRange(pamuk, karabas);
 
+        // Örnek randevular, bugüne göre hesaplanır; her açılışta geçmiş/gelecek ayrımı doğru kalır.
+        // Dördü de Selin Arslan'ın hafta içi müsaitlik saatlerine denk gelir (Pzt-Cum 09:00-12:30 ve 13:30-17:30).
+        var gecmis = HaftaIci(DateTime.Today.AddDays(-3), -1);
+        var yarin = HaftaIci(DateTime.Today.AddDays(1), +1);
+        var sonraki = HaftaIci(yarin.AddDays(1), +1);
+        var dahaSonra = HaftaIci(sonraki.AddDays(1), +1);
+
+        Randevu Yeni(EvcilHayvan hayvan, Hizmet hizmet, DateTime gun, int saat, int dakika, RandevuDurumu durum, string? aciklama = null)
+        {
+            var baslangic = gun.Date.AddHours(saat).AddMinutes(dakika);
+            return new Randevu
+            {
+                EvcilHayvan = hayvan, Veteriner = selin, Hizmet = hizmet, Durum = durum, Aciklama = aciklama,
+                BaslangicZamani = baslangic, BitisZamani = baslangic.AddMinutes(hizmet.SureDakika), Ucret = hizmet.Ucret
+            };
+        }
+
+        var tamamlanan = Yeni(pamuk, muayene, gecmis, 10, 0, RandevuDurumu.Tamamlandi, "Son günlerde iştahı azaldı.");
+        tamamlanan.MuayeneNotu = new MuayeneNotu
+        {
+            Tani = "Hafif diş eti iltihabı",
+            Tedavi = "Ağız bakımı önerildi, 7 gün antiseptik jel.",
+            Notlar = "Genel durum iyi. Ateş normal. İki hafta sonra diş kontrolü için tekrar gelmesi önerildi."
+        };
+        var onayli = Yeni(karabas, asi, yarin, 11, 0, RandevuDurumu.Onaylandi);
+        var bekleyen = Yeni(pamuk, tras, sonraki, 14, 0, RandevuDurumu.Bekliyor, "Tüyleri çok dolaştı, tıraş gerekebilir.");
+        var reddedilen = Yeni(karabas, dis, dahaSonra, 15, 30, RandevuDurumu.Reddedildi);
+        reddedilen.RedNedeni = "Bu saatte cihaz bakımda; lütfen başka bir gün seçin.";
+        db.Randevular.AddRange(tamamlanan, onayli, bekleyen, reddedilen);
+
         await db.SaveChangesAsync();
+    }
+
+    // Verilen günden başlayarak (yön -1: geriye, +1: ileriye) ilk hafta içi gününü bulur.
+    private static DateTime HaftaIci(DateTime gun, int yon)
+    {
+        while (gun.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) gun = gun.AddDays(yon);
+        return gun.Date;
     }
 
     private static async Task<ApplicationUser> KullaniciOlusturAsync(
