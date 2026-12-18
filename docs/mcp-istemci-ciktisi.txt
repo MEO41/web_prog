@@ -1,0 +1,86 @@
+Bağlandı: VetKlinik.Web 1.0.0.0
+
+== tools/list ==
+- hizmetleri_listele: Kliniğin sunduğu hizmetleri (id, ad, süre, ücret) listeler. Diğer araçlar için hizmet id'sini bulmakta kullanılır.
+- uygun_saatler: Belirtilen hizmet için seçilen günde boş olan veteriner hekimleri ve randevu saatlerini listeler.
+- asi_takvimi: Kullanıcının evcil hayvanının geçmiş ve yaklaşan aşılarını döner. Yalnızca çağıran kullanıcının erişebildiği hayvanlar aranır.
+- randevu_olustur: Evcil hayvan için 'Bekliyor' durumunda randevu oluşturur. Hekim müsait değilse veya çakışma varsa nedenini açıklar.
+
+== tools/call asi_takvimi {"hayvanAdi":"Pamuk"} ==
+[
+  {
+    "hayvanId": 1,
+    "hayvanAdi": "Pamuk",
+    "tur": "Kedi",
+    "gecmis": [
+      {
+        "id": 2,
+        "asiAdi": "Kuduz Aşısı",
+        "uygulamaTarihi": "2026-06-18",
+        "sonrakiDozTarihi": "2027-06-18",
+        "not": null
+      },
+      {
+        "id": 1,
+        "asiAdi": "Karma Aşı",
+        "uygulamaTarihi": "2026-01-18",
+        "sonrakiDozTarihi": "2027-01-07",
+        "not": null
+      },
+      {
+        "id": 3,
+        "asiAdi": "Lösemi Aşısı",
+        "uygulamaTarihi": "2025-06-18",
+        "sonrakiDozTarihi": null,
+        "not": null
+      }
+    ],
+    "yaklasan": [
+      {
+        "id": 1,
+        "asiAdi": "Karma Aşı",
+        "uygulamaTarihi": "2026-01-18",
+        "sonrakiDozTarihi": "2027-01-07",
+        "not": null
+      },
+      {
+        "id": 2,
+        "asiAdi": "Kuduz Aşısı",
+        "uygulamaTarihi": "2026-06-18",
+        "sonrakiDozTarihi": "2027-06-18",
+        "not": null
+      }
+    ]
+  }
+]
+
+== tools/call uygun_saatler {"hizmetId":2,"tarih":"2026-12-28"} ==
+[
+  {
+    "veterinerId": 1,
+    "hekim": "Uzm. Vet. Hek. Selin Arslan",
+    "bosSaatler": [
+      "09:00-09:15",
+      "09:30-09:45",
+      "10:00-10:15",
+      "10:30-10:45",
+      "11:00-11:15",
+      "11:30-11:45",
+      "12:00-12:15",
+      "13:30-13:45",
+      "14:00-14:15",
+      "14:30-14:45",
+      "15:00-15:15",
+      "15:30-15:45",
+      "16:00-16:15",
+      "16:30-16:45",
+      "17:00-17:15"
+    ]
+  }
+]
+
+== tools/call randevu_olustur {"hayvanAdi":"Pamuk","hizmetId":2,"veterinerId":1,"baslangic":"2026-12-28 15:00"} ==
+Randevu oluşturuldu (no: 1). Durum: Bekliyor — hekim veya admin onayladığında kesinleşir. 28.12.2026 15:00-15:15, ücret: 300,00 ₺.
+
+== tools/call randevu_olustur {"hayvanAdi":"Karabaş","hizmetId":2,"veterinerId":1,"baslangic":"2026-12-28 15:00"} ==
+Randevu oluşturulamadı: Selin Arslan bu saat aralığında başka bir randevuya sahip (hizmet süresi 15 dk).

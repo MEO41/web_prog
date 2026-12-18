@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 OdevDosyasi-*.docx
+
+# Kullanıcıların yüklediği evcil hayvan fotoğrafları
+src/VetKlinik.Web/wwwroot/uploads/
