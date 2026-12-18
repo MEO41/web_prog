@@ -2,7 +2,6 @@
 
 - **Öğrenci No:** Y265012026
 - **Ad Soyad:** Muhammed Emin ONAY
-- **Ders Grubu:** _(doldurulacak)_
 - **GitHub:** https://github.com/MEO41/web_prog
 
 > Sakarya Üniversitesi, Web Programlama dersi, 2026-2027 Güz dönemi proje ödevi.
