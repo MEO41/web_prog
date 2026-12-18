@@ -2,8 +2,9 @@
     var kod = (int)ViewBag.Kod;
     ViewData["Title"] = kod == 404 ? "Bulunamadı" : kod == 403 ? "Erişim reddedildi" : "Hata";
 }
-<div class="text-center py-5">
-    <div class="display-1">@(kod == 404 ? "🔍" : "⛔")</div>
+<div class="card durum-sayfa"><div class="card-body p-5">
+    <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#@(kod == 404 ? "ara" : kod == 403 ? "kilit" : "uyari")" /></svg></span>
+    <div class="durum-kod mb-2">HATA @kod</div>
     @if (kod == 404)
     {
         <h1 class="h3">Aradığınız kayıt bulunamadı</h1>
@@ -16,7 +17,8 @@
     }
     else
     {
-        <h1 class="h3">Bir sorun oluştu (@kod)</h1>
+        <h1 class="h3">Bir sorun oluştu</h1>
+        <p class="text-muted">İsteğiniz işlenemedi. Lütfen daha sonra tekrar deneyin.</p>
     }
-    <a class="btn btn-success" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
-</div>
+    <a class="btn btn-success mt-2" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+</div></div>

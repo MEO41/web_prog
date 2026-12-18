@@ -1,23 +1,38 @@
 @model List<VetKlinik.Web.ViewModels.CalismaSaatiSatiri>
-@{ ViewData["Title"] = "Çalışma Saatleri"; var klinik = (Klinik)ViewBag.Klinik; }
-<h1 class="h3 mb-1">Çalışma Saatleri</h1>
-<p class="text-muted">@klinik.Ad — kapalı günlerin işaretini kaldırın.</p>
+@{ ViewData["Title"] = "Çalışma saatleri"; var klinik = (Klinik)ViewBag.Klinik; }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Çalışma saatleri</h1>
+        <p class="alt-baslik">@klinik.Ad — kapalı günlerin işaretini kaldırın.</p>
+    </div>
+</div>
+<div class="row"><div class="col-lg-8 col-xl-7">
+<div class="card form-kart"><div class="card-body">
 <form asp-action="CalismaSaatleri" asp-route-id="@klinik.Id" method="post">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <table class="table align-middle" style="max-width:640px">
-        <thead><tr><th>Gün</th><th>Açık</th><th>Açılış</th><th>Kapanış</th></tr></thead>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th scope="col">Gün</th><th scope="col" class="text-center">Açık</th><th scope="col">Açılış</th><th scope="col">Kapanış</th></tr></thead>
         <tbody>
         @for (var i = 0; i < Model.Count; i++)
         {
+            var gun = Model[i].Gun.GunAdi();
             <tr>
-                <td>@Model[i].Gun.GunAdi()<input type="hidden" name="satirlar[@i].Gun" value="@((int)Model[i].Gun)" /></td>
-                <td><input type="checkbox" class="form-check-input" name="satirlar[@i].Acik" value="true" @(Model[i].Acik ? "checked" : "") /><input type="hidden" name="satirlar[@i].Acik" value="false" /></td>
-                <td><input type="time" class="form-control" name="satirlar[@i].Acilis" value="@Model[i].Acilis.ToString("HH:mm")" /></td>
-                <td><input type="time" class="form-control" name="satirlar[@i].Kapanis" value="@Model[i].Kapanis.ToString("HH:mm")" /></td>
+                <th scope="row" class="fw-semibold"><label for="acik@(i)" class="mb-0">@gun</label><input type="hidden" name="satirlar[@i].Gun" value="@((int)Model[i].Gun)" /></th>
+                <td class="text-center"><div class="form-check form-switch d-inline-block mb-0"><input type="checkbox" class="form-check-input" role="switch" id="acik@(i)" name="satirlar[@i].Acik" value="true" @(Model[i].Acik ? "checked" : "") /></div><input type="hidden" name="satirlar[@i].Acik" value="false" /></td>
+                <td><input type="time" class="form-control" style="min-width:7rem" aria-label="@gun açılış saati" name="satirlar[@i].Acilis" value="@Model[i].Acilis.ToString("HH:mm")" /></td>
+                <td><input type="time" class="form-control" style="min-width:7rem" aria-label="@gun kapanış saati" name="satirlar[@i].Kapanis" value="@Model[i].Kapanis.ToString("HH:mm")" /></td>
             </tr>
         }
         </tbody>
     </table>
-    <button class="btn btn-success" type="submit">Kaydet</button>
-    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@klinik.Id">Vazgeç</a>
+    </div>
+    <div class="form-eylemler">
+        <button class="btn btn-success px-4" type="submit">Kaydet</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@klinik.Id">Vazgeç</a>
+    </div>
 </form>
+</div></div>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

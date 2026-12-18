@@ -1,17 +1,33 @@
 @model List<Hizmet>
 @{ ViewData["Title"] = "Hizmetler"; }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Hizmetler</h1>
-    <a class="btn btn-success" asp-action="Create">+ Yeni Hizmet</a>
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Hizmetler</h1>
+        <p class="alt-baslik">@Model.Count hizmet tanımlı</p>
+    </div>
+    <a class="btn btn-success" asp-action="Create"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#arti" /></svg>Yeni hizmet</a>
 </div>
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="bos-durum">
+        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#stetoskop" /></svg></span>
+        <div class="bos-baslik">Henüz hizmet yok</div>
+        <p>Randevu alınabilmesi için en az bir hizmet tanımlayın.</p>
+        <a class="btn btn-success" asp-action="Create">Yeni hizmet</a>
+    </div></div>
+}
+else
+{
+<div class="card tablo-kart"><div class="table-responsive">
 <table class="table table-hover align-middle">
-    <thead><tr><th>Hizmet</th><th>Klinik</th><th>Süre</th><th>Ücret</th><th></th></tr></thead>
+    <thead><tr><th scope="col">Hizmet</th><th scope="col">Klinik</th><th scope="col">Süre</th><th scope="col" class="text-end">Ücret</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
     <tbody>
     @foreach (var h in Model)
     {
         <tr>
-            <td>@h.Ad<div class="text-muted small">@h.Aciklama</div></td><td>@h.Klinik?.Ad</td><td>@h.SureDakika dk</td><td>@h.Ucret.Para()</td>
-            <td class="text-end text-nowrap">
+            <td><a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@h.Id">@h.Ad</a><div class="text-muted small">@h.Aciklama</div></td>
+            <td>@h.Klinik?.Ad</td><td class="text-nowrap">@h.SureDakika dk</td><td class="text-end text-nowrap">@h.Ucret.Para()</td>
+            <td class="tablo-eylem">
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@h.Id">Detay</a>
                 <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@h.Id">Düzenle</a>
                 <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@h.Id">Sil</a>
@@ -20,3 +36,5 @@
     }
     </tbody>
 </table>
+</div></div>
+}

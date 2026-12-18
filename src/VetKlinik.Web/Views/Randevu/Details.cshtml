@@ -1,61 +1,84 @@
 @model Randevu
 @{
-    ViewData["Title"] = "Randevu";
+    ViewData["Title"] = $"Randevu #{Model.Id}";
     var yonetebilir = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
     var sahipVeyaAdmin = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
+    var onayRed = yonetebilir && Model.Durum == RandevuDurumu.Bekliyor;
+    var tamamla = yonetebilir && Model.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi;
+    var degistir = sahipVeyaAdmin && Model.Durum == RandevuDurumu.Bekliyor || User.IsInRole(Roller.Admin) && Model.Durum == RandevuDurumu.Onaylandi;
+    var iptal = sahipVeyaAdmin && Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi;
+    var sil = User.IsInRole(Roller.Admin);
 }
-<div class="d-flex justify-content-between align-items-start mb-3">
-    <h1 class="h3 mb-0">Randevu #@Model.Id <span class="badge @Model.Durum.Rozet() fs-6">@Model.Durum.Ad()</span></h1>
-</div>
-<div class="row"><div class="col-lg-8">
-<dl class="row">
-    <dt class="col-sm-4">Evcil hayvan</dt><dd class="col-sm-8"><a asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a> (sahip: @Model.EvcilHayvan?.Sahip?.AdSoyad)</dd>
-    <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.Hizmet?.Ad</dd>
-    <dt class="col-sm-4">Veteriner</dt><dd class="col-sm-8">@Model.Veteriner?.Unvan @Model.Veteriner?.AdSoyad</dd>
-    <dt class="col-sm-4">Tarih / saat</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") – @Model.BitisZamani.ToString("HH:mm") (@Model.SureDakika dk)</dd>
-    <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Ucret.Para()</dd>
-    @if (!string.IsNullOrEmpty(Model.Aciklama)) { <dt class="col-sm-4">Sahibin notu</dt><dd class="col-sm-8">@Model.Aciklama</dd> }
-    @if (!string.IsNullOrEmpty(Model.RedNedeni)) { <dt class="col-sm-4">Red nedeni</dt><dd class="col-sm-8 text-danger">@Model.RedNedeni</dd> }
-    <dt class="col-sm-4">Oluşturulma</dt><dd class="col-sm-8">@Model.OlusturmaZamani.ToString("dd.MM.yyyy HH:mm")</dd>
-</dl>
-@if (Model.MuayeneNotu is not null)
-{
-    <div class="card mb-3"><div class="card-header">Muayene Notu</div><div class="card-body">
-        @if (!string.IsNullOrEmpty(Model.MuayeneNotu.Tani)) { <p class="mb-1"><strong>Tanı:</strong> @Model.MuayeneNotu.Tani</p> }
-        @if (!string.IsNullOrEmpty(Model.MuayeneNotu.Tedavi)) { <p class="mb-1"><strong>Tedavi:</strong> @Model.MuayeneNotu.Tedavi</p> }
-        <p class="mb-0" style="white-space:pre-line">@Model.MuayeneNotu.Notlar</p>
-    </div></div>
-}
-
-<div class="d-flex flex-wrap gap-2">
-    @if (yonetebilir && Model.Durum == RandevuDurumu.Bekliyor)
-    {
-        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post"><button class="btn btn-success">Onayla</button></form>
-        <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#redForm">Reddet...</button>
-    }
-    @if (yonetebilir && Model.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
-    {
-        <a class="btn btn-info" asp-action="Tamamla" asp-route-id="@Model.Id">@(Model.MuayeneNotu is null ? "Muayene Notu Gir / Tamamla" : "Muayene Notunu Düzenle")</a>
-    }
-    @if (sahipVeyaAdmin && Model.Durum == RandevuDurumu.Bekliyor || User.IsInRole(Roller.Admin) && Model.Durum == RandevuDurumu.Onaylandi)
-    {
-        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Tarih/Hekim Değiştir</a>
-    }
-    @if (sahipVeyaAdmin && Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi)
-    {
-        <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?');"><button class="btn btn-outline-secondary">İptal Et</button></form>
-    }
-    @if (User.IsInRole(Roller.Admin)) { <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a> }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3 d-flex flex-wrap align-items-center gap-2">Randevu #@Model.Id <span class="badge durum @Model.Durum.Rozet() fs-6">@Model.Durum.Ad()</span></h1>
+        <p class="alt-baslik">@Model.BaslangicZamani.ToString("dd.MM.yyyy dddd, HH:mm") · @Model.Hizmet?.Ad</p>
+    </div>
     <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
 </div>
-@if (yonetebilir && Model.Durum == RandevuDurumu.Bekliyor)
-{
-    <div class="collapse mt-3" id="redForm">
-        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="card card-body">
-            <label class="form-label" for="neden">Red nedeni (isteğe bağlı)</label>
-            <input class="form-control mb-2" id="neden" name="neden" maxlength="500" />
-            <div><button class="btn btn-danger">Randevuyu Reddet</button></div>
-        </form>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card mb-4"><div class="card-body p-4">
+            <dl class="row bilgi-liste">
+                <dt class="col-sm-4">Evcil hayvan</dt><dd class="col-sm-8"><a asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a> <span class="text-muted">(sahip: @Model.EvcilHayvan?.Sahip?.AdSoyad)</span></dd>
+                <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.Hizmet?.Ad</dd>
+                <dt class="col-sm-4">Veteriner</dt><dd class="col-sm-8">@Model.Veteriner?.Unvan @Model.Veteriner?.AdSoyad</dd>
+                <dt class="col-sm-4">Tarih / saat</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") – @Model.BitisZamani.ToString("HH:mm") <span class="text-muted">(@Model.SureDakika dk)</span></dd>
+                <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Ucret.Para()</dd>
+                @if (!string.IsNullOrEmpty(Model.Aciklama)) { <dt class="col-sm-4">Sahibin notu</dt><dd class="col-sm-8">@Model.Aciklama</dd> }
+                @if (!string.IsNullOrEmpty(Model.RedNedeni)) { <dt class="col-sm-4">Red nedeni</dt><dd class="col-sm-8 text-danger">@Model.RedNedeni</dd> }
+                <dt class="col-sm-4">Oluşturulma</dt><dd class="col-sm-8 mb-0">@Model.OlusturmaZamani.ToString("dd.MM.yyyy HH:mm")</dd>
+            </dl>
+        </div></div>
+        @if (Model.MuayeneNotu is not null)
+        {
+            <div class="card mb-4">
+                <div class="card-header d-flex align-items-center gap-2"><svg class="ikon text-success" aria-hidden="true"><use href="/images/ikonlar.svg#stetoskop" /></svg>Muayene notu</div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(Model.MuayeneNotu.Tani)) { <p class="mb-1"><strong>Tanı:</strong> @Model.MuayeneNotu.Tani</p> }
+                    @if (!string.IsNullOrEmpty(Model.MuayeneNotu.Tedavi)) { <p class="mb-1"><strong>Tedavi:</strong> @Model.MuayeneNotu.Tedavi</p> }
+                    <p class="mb-0" style="white-space:pre-line">@Model.MuayeneNotu.Notlar</p>
+                </div>
+            </div>
+        }
     </div>
-}
-</div></div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body p-4">
+            <h2 class="bolum-baslik">İşlemler</h2>
+            <div class="d-grid gap-2">
+                @if (onayRed)
+                {
+                    <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-grid"><button class="btn btn-success">Onayla</button></form>
+                    <button class="btn btn-outline-danger" type="button" data-bs-toggle="collapse" data-bs-target="#redForm" aria-expanded="false" aria-controls="redForm">Reddet...</button>
+                }
+                @if (tamamla)
+                {
+                    <a class="btn btn-success" asp-action="Tamamla" asp-route-id="@Model.Id">@(Model.MuayeneNotu is null ? "Muayene notu gir / tamamla" : "Muayene notunu düzenle")</a>
+                }
+                @if (degistir)
+                {
+                    <a class="btn btn-outline-success" asp-action="Edit" asp-route-id="@Model.Id">Tarih / hekim değiştir</a>
+                }
+                @if (iptal)
+                {
+                    <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post" class="d-grid" onsubmit="return confirm('Randevu iptal edilsin mi?');"><button class="btn btn-outline-secondary">İptal et</button></form>
+                }
+                @if (sil) { <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a> }
+            </div>
+            @if (onayRed)
+            {
+                <div class="collapse mt-3" id="redForm">
+                    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="border rounded-3 p-3 bg-light">
+                        <label class="form-label" for="neden">Red nedeni (isteğe bağlı)</label>
+                        <input class="form-control mb-2" id="neden" name="neden" maxlength="500" />
+                        <button class="btn btn-danger w-100">Randevuyu reddet</button>
+                    </form>
+                </div>
+            }
+            @if (!(onayRed || tamamla || degistir || iptal || sil))
+            {
+                <p class="text-muted small mb-0 mt-1">Bu randevu için yapılabilecek işlem yok.</p>
+            }
+        </div></div>
+    </div>
+</div>

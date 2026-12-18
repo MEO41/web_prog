@@ -1,44 +1,64 @@
 @model Veteriner
 @{ ViewData["Title"] = "Müsaitlik"; }
-<h1 class="h3 mb-1">Müsaitlik Saatleri</h1>
-<p class="text-muted">@Model.Unvan @Model.AdSoyad — hayvan sahipleri yalnızca bu aralıklara randevu alabilir.</p>
-<div class="row g-4">
-    <div class="col-md-6">
-        <table class="table align-middle">
-            <thead><tr><th>Gün</th><th>Saat aralığı</th><th></th></tr></thead>
-            <tbody>
-            @foreach (var m in Model.MusaitlikSaatleri.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati))
-            {
-                <tr>
-                    <td>@m.Gun.GunAdi()</td><td>@m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</td>
-                    <td class="text-end">
-                        <form asp-action="MusaitlikSil" asp-route-id="@Model.Id" method="post" class="d-inline">
-                            <input type="hidden" name="musaitlikId" value="@m.Id" />
-                            <button class="btn btn-sm btn-outline-danger" type="submit">Sil</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-            @if (!Model.MusaitlikSaatleri.Any()) { <tr><td colspan="3" class="text-muted">Henüz aralık tanımlı değil.</td></tr> }
-            </tbody>
-        </table>
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Müsaitlik saatleri</h1>
+        <p class="alt-baslik">@Model.Unvan @Model.AdSoyad — hayvan sahipleri yalnızca bu aralıklara randevu alabilir.</p>
     </div>
-    <div class="col-md-6">
-        <div class="card"><div class="card-body">
-            <h2 class="h6">Yeni aralık ekle</h2>
+    <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+</div>
+<div class="row g-4">
+    <div class="col-md-7">
+        <section class="card tablo-kart" aria-labelledby="aralikBaslik">
+            <div class="card-header"><h2 id="aralikBaslik" class="h6 mb-0">Tanımlı aralıklar</h2></div>
+            @if (!Model.MusaitlikSaatleri.Any())
+            {
+                <div class="bos-durum kompakt">
+                    <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#saat" /></svg></span>
+                    <p class="mb-0">Henüz aralık tanımlı değil.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th scope="col">Gün</th><th scope="col">Saat aralığı</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var m in Model.MusaitlikSaatleri.OrderBy(m => ((int)m.Gun + 6) % 7).ThenBy(m => m.BaslangicSaati))
+                    {
+                        <tr>
+                            <td>@m.Gun.GunAdi()</td><td class="text-nowrap">@m.BaslangicSaati.ToString("HH:mm") – @m.BitisSaati.ToString("HH:mm")</td>
+                            <td class="tablo-eylem">
+                                <form asp-action="MusaitlikSil" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                    <input type="hidden" name="musaitlikId" value="@m.Id" />
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="@m.Gun.GunAdi() @m.BaslangicSaati.ToString("HH:mm") aralığını sil">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-md-5">
+        <div class="card"><div class="card-body p-4">
+            <h2 class="bolum-baslik">Yeni aralık ekle</h2>
             <form asp-action="MusaitlikEkle" asp-route-id="@Model.Id" method="post">
-                <div class="mb-2"><label class="form-label">Gün</label>
-                    <select name="gun" class="form-select">
+                <div class="mb-3"><label class="form-label" for="gun">Gün</label>
+                    <select id="gun" name="gun" class="form-select">
                         @foreach (var g in new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday })
                         { <option value="@((int)g)">@g.GunAdi()</option> }
                     </select></div>
-                <div class="row">
-                    <div class="col mb-2"><label class="form-label">Başlangıç</label><input type="time" name="baslangic" class="form-control" value="09:00" required /></div>
-                    <div class="col mb-2"><label class="form-label">Bitiş</label><input type="time" name="bitis" class="form-control" value="12:00" required /></div>
+                <div class="row g-2">
+                    <div class="col mb-3"><label class="form-label" for="baslangic">Başlangıç</label><input type="time" id="baslangic" name="baslangic" class="form-control" value="09:00" required /></div>
+                    <div class="col mb-3"><label class="form-label" for="bitis">Bitiş</label><input type="time" id="bitis" name="bitis" class="form-control" value="12:00" required /></div>
                 </div>
-                <button class="btn btn-success" type="submit">Ekle</button>
+                <button class="btn btn-success w-100" type="submit"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#arti" /></svg>Ekle</button>
             </form>
         </div></div>
     </div>
 </div>
-<a class="btn btn-outline-secondary mt-3" asp-action="Index">Listeye dön</a>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

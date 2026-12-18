@@ -1,12 +1,20 @@
 @model List<EvcilHayvan>
-@{ ViewData["Title"] = "Evcil Hayvanlar"; var uye = User.IsInRole(Roller.Uye); }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">@(uye ? "Hayvanlarım" : "Evcil Hayvanlar")</h1>
-    @if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin)) { <a class="btn btn-success" asp-action="Create">+ Hayvan Ekle</a> }
+@{ ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Evcil hayvanlar"; var uye = User.IsInRole(Roller.Uye); var ekleyebilir = uye || User.IsInRole(Roller.Admin); }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">@(uye ? "Hayvanlarım" : "Evcil hayvanlar")</h1>
+        <p class="alt-baslik">@Model.Count kayıt</p>
+    </div>
+    @if (ekleyebilir) { <a class="btn btn-success" asp-action="Create"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#arti" /></svg>Hayvan ekle</a> }
 </div>
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">Henüz kayıtlı evcil hayvan yok.</div>
+    <div class="card"><div class="bos-durum">
+        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#pati" /></svg></span>
+        <div class="bos-baslik">Henüz kayıtlı evcil hayvan yok</div>
+        <p>@(uye ? "Dostunuzu ekleyin; aşı takibi yapıp randevu alabilirsiniz." : "Kayıtlı hayvanlar burada listelenir.")</p>
+        @if (ekleyebilir) { <a class="btn btn-success" asp-action="Create">Hayvan ekle</a> }
+    </div></div>
 }
 else
 {
@@ -14,15 +22,17 @@ else
     @foreach (var e in Model)
     {
         <div class="col-md-6 col-lg-4">
-            <div class="card h-100"><div class="card-body d-flex gap-3">
-                @if (!string.IsNullOrEmpty(e.FotografYolu)) { <img src="@e.FotografYolu" class="hayvan-foto-kucuk" alt="@e.Ad" /> }
-                else { <div class="hayvan-foto-kucuk bg-success-subtle d-flex align-items-center justify-content-center fs-4">🐾</div> }
-                <div>
-                    <h2 class="h5 mb-0"><a asp-action="Details" asp-route-id="@e.Id" class="text-decoration-none">@e.Ad</a></h2>
+            <a class="kart-link" asp-action="Details" asp-route-id="@e.Id">
+            <div class="card h-100 kart-hover"><div class="card-body d-flex align-items-center gap-3 p-3">
+                @if (!string.IsNullOrEmpty(e.FotografYolu)) { <img src="@e.FotografYolu" class="hayvan-foto-kucuk" alt="" /> }
+                else { <div class="hayvan-foto-kucuk hayvan-foto-yer" aria-hidden="true"><svg class="ikon"><use href="/images/ikonlar.svg#pati" /></svg></div> }
+                <div class="min-w-0">
+                    <h2 class="h5 mb-0 card-title-link">@e.Ad</h2>
                     <div class="text-muted small">@e.Tur.Ad() · @e.Irk · @e.Kilo kg</div>
-                    @if (!uye) { <div class="small">Sahip: @e.Sahip?.AdSoyad</div> }
+                    @if (!uye) { <div class="small mt-1"><span class="text-muted">Sahip:</span> @e.Sahip?.AdSoyad</div> }
                 </div>
             </div></div>
+            </a>
         </div>
     }
     </div>

@@ -1,22 +1,37 @@
 @model List<Veteriner>
 @{ ViewData["Title"] = "Veterinerler"; }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Veteriner Hekimler</h1>
-    <a class="btn btn-success" asp-action="Create">+ Yeni Veteriner</a>
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Veteriner hekimler</h1>
+        <p class="alt-baslik">@Model.Count hekim kayıtlı</p>
+    </div>
+    <a class="btn btn-success" asp-action="Create"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#arti" /></svg>Yeni veteriner</a>
 </div>
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="bos-durum">
+        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#kullanici" /></svg></span>
+        <div class="bos-baslik">Henüz hekim yok</div>
+        <p>Hekim ekleyip müsaitlik saatlerini tanımlayın.</p>
+        <a class="btn btn-success" asp-action="Create">Yeni veteriner</a>
+    </div></div>
+}
+else
+{
+<div class="card tablo-kart"><div class="table-responsive">
 <table class="table table-hover align-middle">
-    <thead><tr><th>Hekim</th><th>Klinik</th><th>Uzmanlıklar</th><th>Hizmetler</th><th></th></tr></thead>
+    <thead><tr><th scope="col">Hekim</th><th scope="col">Klinik</th><th scope="col">Uzmanlıklar</th><th scope="col">Hizmetler</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
     <tbody>
     @foreach (var v in Model)
     {
         <tr>
-            <td>@v.Unvan @v.AdSoyad<div class="text-muted small">@v.Telefon</div></td>
+            <td class="text-nowrap"><a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@v.Id">@v.AdSoyad</a><div class="text-muted small">@v.Unvan@(string.IsNullOrEmpty(v.Telefon) ? "" : " · " + v.Telefon)</div></td>
             <td>@v.Klinik?.Ad</td>
-            <td>@foreach (var u in v.Uzmanliklar) { <span class="badge bg-info text-dark me-1">@u.Ad</span> }</td>
-            <td class="small">@string.Join(", ", v.Hizmetler.Select(h => h.Ad))</td>
-            <td class="text-end text-nowrap">
+            <td>@foreach (var u in v.Uzmanliklar) { <span class="badge bg-success me-1 mb-1">@u.Ad</span> }</td>
+            <td class="small" style="min-width:12rem">@string.Join(", ", v.Hizmetler.Select(h => h.Ad))</td>
+            <td class="tablo-eylem">
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@v.Id">Detay</a>
-                <a class="btn btn-sm btn-outline-primary" asp-action="Musaitlik" asp-route-id="@v.Id">Müsaitlik</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Musaitlik" asp-route-id="@v.Id">Müsaitlik</a>
                 <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@v.Id">Düzenle</a>
                 <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@v.Id">Sil</a>
             </td>
@@ -24,3 +39,5 @@
     }
     </tbody>
 </table>
+</div></div>
+}

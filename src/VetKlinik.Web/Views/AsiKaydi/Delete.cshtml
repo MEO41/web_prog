@@ -1,9 +1,17 @@
 @model AsiKaydi
-@{ ViewData["Title"] = "Aşı Sil"; }
-<h1 class="h3 text-danger">Aşı Kaydını Sil</h1>
-<p><strong>@Model.EvcilHayvan?.Ad</strong> için <strong>@Model.AsiAdi</strong> (@Model.UygulamaTarihi.ToString("dd.MM.yyyy")) kaydı silinecek.</p>
-<form asp-action="Delete" method="post">
-    <input type="hidden" name="id" value="@Model.Id" />
-    <button class="btn btn-danger" type="submit">Evet, sil</button>
-    <a class="btn btn-outline-secondary" asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">Vazgeç</a>
-</form>
+@{ ViewData["Title"] = "Aşı kaydı sil"; }
+<div class="card sil-kart mx-auto my-3"><div class="card-body p-4 p-md-5">
+    <div class="d-flex align-items-start gap-3">
+        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#uyari" /></svg></span>
+        <div class="flex-grow-1">
+            <h1 class="h4 mb-2">Aşı kaydını sil</h1>
+            <p class="mb-0"><strong>@Model.EvcilHayvan?.Ad</strong> için <strong>@Model.AsiAdi</strong> (@Model.UygulamaTarihi.ToString("dd.MM.yyyy")) kaydı silinecek.</p>
+        </div>
+    </div>
+    <form asp-action="Delete" method="post" class="form-eylemler">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button class="btn btn-danger" type="submit">Evet, sil</button>
+        <a class="btn btn-outline-secondary" asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">Vazgeç</a>
+        <span class="small text-muted ms-sm-auto">Bu işlem geri alınamaz.</span>
+    </form>
+</div></div>

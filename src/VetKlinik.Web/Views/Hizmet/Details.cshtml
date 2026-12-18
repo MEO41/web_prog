@@ -1,11 +1,23 @@
 @model Hizmet
 @{ ViewData["Title"] = Model.Ad; }
-<h1 class="h3">@Model.Ad</h1>
-<dl class="row">
-    <dt class="col-sm-3">Klinik</dt><dd class="col-sm-9">@Model.Klinik?.Ad</dd>
-    <dt class="col-sm-3">Açıklama</dt><dd class="col-sm-9">@Model.Aciklama</dd>
-    <dt class="col-sm-3">Süre</dt><dd class="col-sm-9">@Model.SureDakika dakika</dd>
-    <dt class="col-sm-3">Ücret</dt><dd class="col-sm-9">@Model.Ucret.Para()</dd>
-    <dt class="col-sm-3">Verebilen hekimler</dt><dd class="col-sm-9">@(Model.Veterinerler.Count == 0 ? "—" : string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad)))</dd>
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">@Model.Ad</h1>
+        <p class="alt-baslik">@Model.Klinik?.Ad</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-success" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+<div class="row"><div class="col-lg-8">
+<div class="card"><div class="card-body p-4">
+<dl class="row bilgi-liste">
+    <dt class="col-sm-4">Klinik</dt><dd class="col-sm-8">@Model.Klinik?.Ad</dd>
+    <dt class="col-sm-4">Açıklama</dt><dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Aciklama) ? "—" : Model.Aciklama)</dd>
+    <dt class="col-sm-4">Süre</dt><dd class="col-sm-8">@Model.SureDakika dakika</dd>
+    <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Model.Ucret.Para()</dd>
+    <dt class="col-sm-4">Verebilen hekimler</dt><dd class="col-sm-8 mb-0">@(Model.Veterinerler.Count == 0 ? "—" : string.Join(", ", Model.Veterinerler.Select(v => v.AdSoyad)))</dd>
 </dl>
-<a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+</div></div>
+</div></div>

@@ -1,14 +1,25 @@
 @model MuayeneNotu
-@{ ViewData["Title"] = "Muayene Notu"; var r = (Randevu)ViewBag.Randevu; }
-<h1 class="h3 mb-1">Muayene Notu</h1>
-<p class="text-muted">@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad · @r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</p>
+@{ ViewData["Title"] = "Muayene notu"; var r = (Randevu)ViewBag.Randevu; }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Muayene notu</h1>
+        <p class="alt-baslik">@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad · @r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+</div>
 <div class="row"><div class="col-lg-8">
+<div class="card form-kart"><div class="card-body">
 <form asp-action="Tamamla" asp-route-id="@r.Id" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3"><label asp-for="Tani" class="form-label"></label><input asp-for="Tani" class="form-control" /><span asp-validation-for="Tani" class="text-danger"></span></div>
-    <div class="mb-3"><label asp-for="Tedavi" class="form-label"></label><input asp-for="Tedavi" class="form-control" /><span asp-validation-for="Tedavi" class="text-danger"></span></div>
-    <div class="mb-3"><label asp-for="Notlar" class="form-label"></label><textarea asp-for="Notlar" class="form-control" rows="5"></textarea><span asp-validation-for="Notlar" class="text-danger"></span></div>
-    <button class="btn btn-success" type="submit">Kaydet ve Randevuyu Tamamla</button>
-    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@r.Id">Vazgeç</a>
-</form></div></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="Tani" class="form-label"></label><input asp-for="Tani" class="form-control" /><span asp-validation-for="Tani" class="text-danger"></span></div>
+        <div class="col-md-6 mb-3"><label asp-for="Tedavi" class="form-label"></label><input asp-for="Tedavi" class="form-control" /><span asp-validation-for="Tedavi" class="text-danger"></span></div>
+    </div>
+    <div class="mb-3"><label asp-for="Notlar" class="form-label"></label><textarea asp-for="Notlar" class="form-control" rows="6"></textarea><span asp-validation-for="Notlar" class="text-danger"></span></div>
+    <div class="form-eylemler">
+        <button class="btn btn-success px-4" type="submit">Kaydet ve randevuyu tamamla</button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@r.Id">Vazgeç</a>
+    </div>
+</form>
+</div></div>
+</div></div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

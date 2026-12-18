@@ -4,69 +4,106 @@
     var bugun = DateOnly.FromDateTime(DateTime.Today);
     var sahibiMi = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
 }
-<div class="d-flex justify-content-between align-items-start mb-3">
-    <h1 class="h3 mb-0">@Model.Ad</h1>
+<div class="sayfa-baslik">
     <div>
+        <h1 class="h3">@Model.Ad</h1>
+        <p class="alt-baslik">@Model.Tur.Ad() · @Model.Irk</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
         @if (sahibiMi)
         {
-            <a class="btn btn-sm btn-success" asp-controller="Randevu" asp-action="Create" asp-route-hayvanId="@Model.Id">Randevu Al</a>
-            <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
-            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+            <a class="btn btn-success" asp-controller="Randevu" asp-action="Create" asp-route-hayvanId="@Model.Id"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#takvim" /></svg>Randevu al</a>
+            <a class="btn btn-outline-success" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
         }
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
     </div>
 </div>
 <div class="row g-4">
-    <div class="col-md-4">
-        @if (!string.IsNullOrEmpty(Model.FotografYolu)) { <img src="@Model.FotografYolu" class="hayvan-foto mb-3" alt="@Model.Ad" /> }
-        <dl class="row mb-0">
-            <dt class="col-5">Tür</dt><dd class="col-7">@Model.Tur.Ad()</dd>
-            <dt class="col-5">Irk</dt><dd class="col-7">@Model.Irk</dd>
-            <dt class="col-5">Doğum</dt><dd class="col-7">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
-            <dt class="col-5">Kilo</dt><dd class="col-7">@Model.Kilo kg</dd>
-            <dt class="col-5">Sahip</dt><dd class="col-7">@Model.Sahip?.AdSoyad</dd>
-        </dl>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body p-4">
+            @if (!string.IsNullOrEmpty(Model.FotografYolu)) { <img src="@Model.FotografYolu" class="hayvan-foto mb-4" alt="@Model.Ad fotoğrafı" /> }
+            else { <div class="hayvan-foto-yer hayvan-foto-buyuk-yer mb-4" aria-hidden="true"><svg class="ikon"><use href="/images/ikonlar.svg#pati" /></svg></div> }
+            <dl class="row bilgi-liste">
+                <dt class="col-5">Tür</dt><dd class="col-7">@Model.Tur.Ad()</dd>
+                <dt class="col-5">Irk</dt><dd class="col-7">@Model.Irk</dd>
+                <dt class="col-5">Doğum</dt><dd class="col-7">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+                <dt class="col-5">Kilo</dt><dd class="col-7">@Model.Kilo kg</dd>
+                <dt class="col-5">Sahip</dt><dd class="col-7 mb-0">@Model.Sahip?.AdSoyad</dd>
+            </dl>
+        </div></div>
     </div>
-    <div class="col-md-8">
-        <div class="d-flex justify-content-between"><h2 class="h5">Aşı Kayıtları</h2>
-            <a class="btn btn-sm btn-outline-success" asp-controller="AsiKaydi" asp-action="Create" asp-route-hayvanId="@Model.Id">+ Aşı Ekle</a></div>
-        <table class="table table-sm align-middle">
-            <thead><tr><th>Aşı</th><th>Yapıldığı</th><th>Sonraki doz</th><th></th></tr></thead>
-            @foreach (var a in Model.AsiKayitlari.OrderByDescending(a => a.UygulamaTarihi))
+    <div class="col-lg-8">
+        <section class="card tablo-kart mb-4" aria-labelledby="asiBaslik">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 id="asiBaslik" class="h6 mb-0 d-flex align-items-center gap-2"><svg class="ikon text-success" aria-hidden="true"><use href="/images/ikonlar.svg#siringa" /></svg>Aşı kayıtları</h2>
+                <a class="btn btn-sm btn-outline-success" asp-controller="AsiKaydi" asp-action="Create" asp-route-hayvanId="@Model.Id"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#arti" /></svg>Aşı ekle</a>
+            </div>
+            @if (!Model.AsiKayitlari.Any())
             {
-                <tr>
-                    <td>@a.AsiAdi</td><td>@a.UygulamaTarihi.ToString("dd.MM.yyyy")</td>
-                    <td>
-                        @if (a.SonrakiDozTarihi is DateOnly s)
-                        {
-                            <span class="@(s < bugun ? "text-danger" : s <= bugun.AddDays(30) ? "text-warning fw-semibold" : "")">@s.ToString("dd.MM.yyyy")@(s < bugun ? " (gecikti)" : "")</span>
-                        }
-                        else { <span class="text-muted">—</span> }
-                    </td>
-                    <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-secondary" asp-controller="AsiKaydi" asp-action="Edit" asp-route-id="@a.Id">Düzenle</a>
-                        <a class="btn btn-sm btn-outline-danger" asp-controller="AsiKaydi" asp-action="Delete" asp-route-id="@a.Id">Sil</a>
-                    </td>
-                </tr>
+                <div class="bos-durum kompakt"><p class="mb-0">Henüz aşı kaydı yok.</p></div>
             }
-            @if (!Model.AsiKayitlari.Any()) { <tr><td colspan="4" class="text-muted">Aşı kaydı yok.</td></tr> }
-        </table>
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th scope="col">Aşı</th><th scope="col">Yapıldığı</th><th scope="col">Sonraki doz</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var a in Model.AsiKayitlari.OrderByDescending(a => a.UygulamaTarihi))
+                    {
+                        <tr>
+                            <td class="fw-semibold">@a.AsiAdi</td><td class="text-nowrap">@a.UygulamaTarihi.ToString("dd.MM.yyyy")</td>
+                            <td class="text-nowrap">
+                                @if (a.SonrakiDozTarihi is DateOnly s)
+                                {
+                                    if (s < bugun) { <span class="badge bg-danger">@s.ToString("dd.MM.yyyy") · gecikti</span> }
+                                    else if (s <= bugun.AddDays(30)) { <span class="badge bg-warning">@s.ToString("dd.MM.yyyy") · yaklaşıyor</span> }
+                                    else { <span>@s.ToString("dd.MM.yyyy")</span> }
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td class="tablo-eylem">
+                                <a class="btn btn-sm btn-outline-secondary" asp-controller="AsiKaydi" asp-action="Edit" asp-route-id="@a.Id">Düzenle</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-controller="AsiKaydi" asp-action="Delete" asp-route-id="@a.Id">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </section>
 
-        <h2 class="h5 mt-4">Randevu ve Muayene Geçmişi</h2>
-        <table class="table table-sm align-middle">
-            @foreach (var r in Model.Randevular.OrderByDescending(r => r.BaslangicZamani))
+        <section class="card tablo-kart" aria-labelledby="gecmisBaslik">
+            <div class="card-header">
+                <h2 id="gecmisBaslik" class="h6 mb-0 d-flex align-items-center gap-2"><svg class="ikon text-success" aria-hidden="true"><use href="/images/ikonlar.svg#liste" /></svg>Randevu ve muayene geçmişi</h2>
+            </div>
+            @if (!Model.Randevular.Any())
             {
-                <tr>
-                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td><td>@r.Hizmet?.Ad</td><td>@r.Veteriner?.AdSoyad</td>
-                    <td><span class="badge @r.Durum.Rozet()">@r.Durum.Ad()</span></td>
-                    <td class="text-end"><a asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">Detay</a></td>
-                </tr>
-                @if (r.MuayeneNotu is not null)
-                {
-                    <tr class="table-light"><td colspan="5" class="small"><strong>Muayene notu:</strong> @r.MuayeneNotu.Notlar</td></tr>
-                }
+                <div class="bos-durum kompakt"><p class="mb-0">Henüz randevu yok.</p></div>
             }
-            @if (!Model.Randevular.Any()) { <tr><td class="text-muted">Randevu yok.</td></tr> }
-        </table>
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th scope="col">Tarih</th><th scope="col">Hizmet</th><th scope="col">Hekim</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">Detay</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Randevular.OrderByDescending(r => r.BaslangicZamani))
+                    {
+                        <tr>
+                            <td class="text-nowrap">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td><td>@r.Hizmet?.Ad</td><td>@r.Veteriner?.AdSoyad</td>
+                            <td><span class="badge durum @r.Durum.Rozet()">@r.Durum.Ad()</span></td>
+                            <td class="tablo-eylem"><a class="btn btn-sm btn-outline-secondary" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">Detay</a></td>
+                        </tr>
+                        @if (r.MuayeneNotu is not null)
+                        {
+                            <tr class="muayene-satir"><td colspan="5" class="small"><strong>Muayene notu:</strong> @r.MuayeneNotu.Notlar</td></tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </section>
     </div>
 </div>
-<a class="btn btn-outline-secondary mt-3" asp-action="Index">Listeye dön</a>

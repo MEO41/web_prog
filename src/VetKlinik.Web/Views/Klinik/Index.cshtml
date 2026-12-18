@@ -1,19 +1,35 @@
 @model List<Klinik>
 @{ ViewData["Title"] = "Klinikler"; }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Klinikler</h1>
-    <a class="btn btn-success" asp-action="Create">+ Yeni Klinik</a>
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Klinikler</h1>
+        <p class="alt-baslik">@Model.Count klinik kayıtlı</p>
+    </div>
+    <a class="btn btn-success" asp-action="Create"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#arti" /></svg>Yeni klinik</a>
 </div>
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="bos-durum">
+        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#klinik" /></svg></span>
+        <div class="bos-baslik">Henüz klinik yok</div>
+        <p>Hizmet ve hekim ekleyebilmek için önce bir klinik oluşturun.</p>
+        <a class="btn btn-success" asp-action="Create">Yeni klinik</a>
+    </div></div>
+}
+else
+{
+<div class="card tablo-kart"><div class="table-responsive">
 <table class="table table-hover align-middle">
-    <thead><tr><th>Ad</th><th>Adres</th><th>Telefon</th><th>Hizmet</th><th>Hekim</th><th></th></tr></thead>
+    <thead><tr><th scope="col">Ad</th><th scope="col">Adres</th><th scope="col">Telefon</th><th scope="col" class="text-center">Hizmet</th><th scope="col" class="text-center">Hekim</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
     <tbody>
     @foreach (var k in Model)
     {
         <tr>
-            <td>@k.Ad</td><td>@k.Adres</td><td>@k.Telefon</td><td>@k.Hizmetler.Count</td><td>@k.Veterinerler.Count</td>
-            <td class="text-end text-nowrap">
+            <td><a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@k.Id">@k.Ad</a></td><td class="small">@k.Adres</td><td class="text-nowrap">@k.Telefon</td>
+            <td class="text-center">@k.Hizmetler.Count</td><td class="text-center">@k.Veterinerler.Count</td>
+            <td class="tablo-eylem">
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@k.Id">Detay</a>
-                <a class="btn btn-sm btn-outline-primary" asp-action="CalismaSaatleri" asp-route-id="@k.Id">Saatler</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="CalismaSaatleri" asp-route-id="@k.Id">Saatler</a>
                 <a class="btn btn-sm btn-outline-success" asp-action="Edit" asp-route-id="@k.Id">Düzenle</a>
                 <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@k.Id">Sil</a>
             </td>
@@ -21,3 +37,5 @@
     }
     </tbody>
 </table>
+</div></div>
+}

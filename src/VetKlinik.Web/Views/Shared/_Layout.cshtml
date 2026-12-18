@@ -1,41 +1,65 @@
 <!DOCTYPE html>
 <html lang="tr">
+@{
+    var aktifController = ViewContext.RouteData.Values["controller"] as string;
+    var aktifAction = ViewContext.RouteData.Values["action"] as string;
+    bool Aktif(string controller, string? action = null) =>
+        string.Equals(aktifController, controller, StringComparison.OrdinalIgnoreCase)
+        && (action is null || string.Equals(aktifAction, action, StringComparison.OrdinalIgnoreCase));
+    var yonetimAktif = Aktif("Admin") || Aktif("Klinik") || Aktif("Hizmet") || Aktif("Veteriner");
+    var randevuAlAktif = Aktif("Randevu", "Create");
+}
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Veteriner Kliniği</title>
+    <meta name="description" content="Veteriner kliniği online randevu ve hasta takip sistemi" />
+    <meta name="theme-color" content="#0f5132" />
+    <title>@ViewData["Title"] · Veteriner Kliniği</title>
+    <link rel="icon" href="~/images/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="~/favicon.ico" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VetKlinik.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
+    <a class="atla-baglanti visually-hidden-focusable" href="#icerik">İçeriğe geç</a>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-success mb-3">
+        <nav class="navbar navbar-expand-lg navbar-dark site-navbar mb-4" aria-label="Ana menü">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="marka-ikon"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#pati" /></svg></span>
+                    Veteriner Kliniği
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
-                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse" id="anaMenu">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                    <ul class="navbar-nav me-auto gap-lg-1">
+                        <li class="nav-item"><a class="nav-link @(Aktif("Home", "Index") ? "active" : "")" aria-current="@(Aktif("Home", "Index") ? "page" : null)" asp-area="" asp-controller="Home" asp-action="Index">Ana sayfa</a></li>
                         @if (User.IsInRole(Roller.Admin))
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @(yonetimAktif ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item @(Aktif("Admin") ? "active" : "")" aria-current="@(Aktif("Admin") ? "page" : null)" asp-area="" asp-controller="Admin" asp-action="Index">Yönetim paneli</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item @(Aktif("Klinik") ? "active" : "")" aria-current="@(Aktif("Klinik") ? "page" : null)" asp-area="" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
+                                    <li><a class="dropdown-item @(Aktif("Hizmet") ? "active" : "")" aria-current="@(Aktif("Hizmet") ? "page" : null)" asp-area="" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item @(Aktif("Veteriner") ? "active" : "")" aria-current="@(Aktif("Veteriner") ? "page" : null)" asp-area="" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                                </ul>
+                            </li>
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hayvanlar")</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Randevu" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</a></li>
+                            var hayvanAktif = Aktif("EvcilHayvan") || Aktif("AsiKaydi");
+                            var randevuAktif = Aktif("Randevu") && !randevuAlAktif;
+                            <li class="nav-item"><a class="nav-link @(hayvanAktif ? "active" : "")" aria-current="@(hayvanAktif ? "page" : null)" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Hayvanlar")</a></li>
+                            <li class="nav-item"><a class="nav-link @(randevuAktif ? "active" : "")" aria-current="@(randevuAktif ? "page" : null)" asp-area="" asp-controller="Randevu" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</a></li>
                         }
                         @if (User.IsInRole(Roller.Uye))
                         {
-                            <li class="nav-item"><a class="nav-link fw-semibold" asp-controller="Randevu" asp-action="Create">+ Randevu Al</a></li>
+                            <li class="nav-item ms-lg-2"><a class="nav-link nav-cta @(randevuAlAktif ? "active" : "")" aria-current="@(randevuAlAktif ? "page" : null)" asp-area="" asp-controller="Randevu" asp-action="Create"><svg class="ikon me-1" aria-hidden="true"><use href="/images/ikonlar.svg#takvim" /></svg>Randevu al</a></li>
                         }
                     </ul>
                     <partial name="_LoginPartial" />
@@ -43,25 +67,32 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <div class="container site-icerik">
+        <main id="icerik" class="pb-3" tabindex="-1">
             @if (TempData["Basari"] is string basari)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">@basari
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button></div>
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="status">
+                    <svg class="ikon ikon-lg" aria-hidden="true"><use href="/images/ikonlar.svg#onay" /></svg>
+                    <div>@basari</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
             }
             @if (TempData["Hata"] is string hata)
             {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">@hata
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button></div>
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <svg class="ikon ikon-lg" aria-hidden="true"><use href="/images/ikonlar.svg#uyari" /></svg>
+                    <div>@hata</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
             }
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Veteriner Kliniği Randevu ve Hasta Takip Sistemi - Web Programlama Ödevi
+    <footer class="site-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <div><svg class="ikon text-success me-1" aria-hidden="true"><use href="/images/ikonlar.svg#pati" /></svg><strong class="text-body">Veteriner Kliniği</strong> · Randevu ve hasta takip sistemi</div>
+            <div>&copy; 2026 · Web Programlama ödevi · <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a></div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

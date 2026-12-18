@@ -1,18 +1,27 @@
 @model VetKlinik.Web.ViewModels.VeterinerFormModel
-@{ ViewData["Title"] = "Yeni Veteriner"; }
-<h1 class="h3 mb-3">Yeni Veteriner</h1>
-<div class="row"><div class="col-lg-9">
+@{ ViewData["Title"] = "Yeni veteriner"; }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Yeni veteriner</h1>
+    </div>
+</div>
+<div class="row"><div class="col-lg-10">
+<div class="card form-kart"><div class="card-body">
 <form asp-action="Create" method="post">
     <partial name="_Form" model="Model" />
-    <div class="card mb-3"><div class="card-body">
-        <h2 class="h6">Giriş hesabı (isteğe bağlı)</h2>
+    <div class="card bg-light border-0 shadow-none mt-2"><div class="card-body">
+        <h2 class="h6 d-flex align-items-center gap-2"><svg class="ikon text-success" aria-hidden="true"><use href="/images/ikonlar.svg#kilit" /></svg>Giriş hesabı (isteğe bağlı)</h2>
         <p class="text-muted small">Doldurulursa hekim bu e-posta ve parolayla giriş yapıp kendi randevularını onaylayabilir/reddedebilir.</p>
         <div class="row">
-            <div class="col-md-6 mb-2"><label asp-for="HesapEposta" class="form-label"></label><input asp-for="HesapEposta" class="form-control" /><span asp-validation-for="HesapEposta" class="text-danger"></span></div>
-            <div class="col-md-6 mb-2"><label asp-for="HesapParola" class="form-label"></label><input asp-for="HesapParola" class="form-control" /><span asp-validation-for="HesapParola" class="text-danger"></span></div>
+            <div class="col-md-6 mb-2"><label asp-for="HesapEposta" class="form-label"></label><input asp-for="HesapEposta" class="form-control" autocomplete="off" /><span asp-validation-for="HesapEposta" class="text-danger"></span></div>
+            <div class="col-md-6 mb-2"><label asp-for="HesapParola" class="form-label"></label><input asp-for="HesapParola" class="form-control" autocomplete="new-password" /><span asp-validation-for="HesapParola" class="text-danger"></span></div>
         </div>
     </div></div>
-    <button class="btn btn-success" type="submit">Kaydet</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
-</form></div></div>
+    <div class="form-eylemler">
+        <button class="btn btn-success px-4" type="submit">Kaydet</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+    </div>
+</form>
+</div></div>
+</div></div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

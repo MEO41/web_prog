@@ -15,9 +15,9 @@
     <div class="col-md-3 mb-3"><label asp-for="Kilo" class="form-label"></label><input asp-for="Kilo" class="form-control" /><span asp-validation-for="Kilo" class="text-danger"></span></div>
 </div>
 <div class="mb-3">
-    <label class="form-label">Fotoğraf (isteğe bağlı, en fazla 2 MB)</label>
-    @if (!string.IsNullOrEmpty(Model.FotografYolu)) { <div class="mb-2"><img src="@Model.FotografYolu" class="hayvan-foto-kucuk" alt="Mevcut fotoğraf" /> <span class="text-muted small">Yeni dosya seçerseniz değişir.</span></div> }
-    <input type="file" name="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <label class="form-label" for="fotograf">Fotoğraf <span class="text-muted fw-normal">(isteğe bağlı, en fazla 2 MB)</span></label>
+    @if (!string.IsNullOrEmpty(Model.FotografYolu)) { <div class="d-flex align-items-center gap-2 mb-2"><img src="@Model.FotografYolu" class="hayvan-foto-kucuk" alt="Mevcut fotoğraf" /> <span class="text-muted small">Yeni dosya seçerseniz değişir.</span></div> }
+    <input type="file" id="fotograf" name="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
     <span class="text-danger field-validation-valid" data-valmsg-for="fotograf" data-valmsg-replace="true"></span>
     @if (ViewData.ModelState["fotograf"]?.Errors.Count > 0) { <div class="text-danger">@ViewData.ModelState["fotograf"]!.Errors[0].ErrorMessage</div> }
 </div>

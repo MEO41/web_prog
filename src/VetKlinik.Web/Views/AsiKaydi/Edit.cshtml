@@ -1,11 +1,21 @@
 @model AsiKaydi
-@{ ViewData["Title"] = "Aşı Düzenle"; var hayvan = (EvcilHayvan)ViewBag.Hayvan; }
-<h1 class="h3 mb-1">Aşı Kaydını Düzenle</h1><p class="text-muted">@hayvan.Ad</p>
-<div class="row"><div class="col-lg-7">
+@{ ViewData["Title"] = "Aşı düzenle"; var hayvan = (EvcilHayvan)ViewBag.Hayvan; }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Aşı kaydını düzenle</h1>
+        <p class="alt-baslik d-flex align-items-center gap-1"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#pati" /></svg>@hayvan.Ad</p>
+    </div>
+</div>
+<div class="row"><div class="col-lg-8">
+<div class="card form-kart"><div class="card-body">
 <form asp-action="Edit" method="post">
     <input type="hidden" asp-for="Id" />
     <partial name="_Form" model="Model" />
-    <button class="btn btn-success" type="submit">Kaydet</button>
-    <a class="btn btn-outline-secondary" asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@hayvan.Id">Vazgeç</a>
-</form></div></div>
+    <div class="form-eylemler">
+        <button class="btn btn-success px-4" type="submit">Kaydet</button>
+        <a class="btn btn-outline-secondary" asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@hayvan.Id">Vazgeç</a>
+    </div>
+</form>
+</div></div>
+</div></div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,40 +1,80 @@
 @model VetKlinik.Web.ViewModels.AdminOzetModel
-@{ ViewData["Title"] = "Yönetim Paneli"; }
-<h1 class="h3 mb-3">Yönetim Paneli</h1>
+@{ ViewData["Title"] = "Yönetim paneli"; }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Yönetim paneli</h1>
+        <p class="alt-baslik">Klinik kayıtlarının özeti ve onay bekleyen randevular</p>
+    </div>
+</div>
 <div class="row g-3 mb-4">
-    @foreach (var (baslik, deger, bag) in new[] {
-        ("Klinik", Model.KlinikSayisi, "Klinik"), ("Hizmet", Model.HizmetSayisi, "Hizmet"),
-        ("Veteriner", Model.VeterinerSayisi, "Veteriner"), ("Evcil Hayvan", Model.HayvanSayisi, "EvcilHayvan") })
+    @foreach (var (baslik, deger, bag, ikon) in new[] {
+        ("Klinik", Model.KlinikSayisi, "Klinik", "klinik"), ("Hizmet", Model.HizmetSayisi, "Hizmet", "stetoskop"),
+        ("Veteriner", Model.VeterinerSayisi, "Veteriner", "kullanici"), ("Evcil hayvan", Model.HayvanSayisi, "EvcilHayvan", "pati") })
     {
-        <div class="col-6 col-lg-3"><a class="text-decoration-none" asp-controller="@bag" asp-action="Index">
-            <div class="card stat-kart text-center"><div class="card-body"><div class="display-6 text-success">@deger</div><div class="text-muted">@baslik</div></div></div></a></div>
+        <div class="col-6 col-lg-3"><a class="kart-link" asp-controller="@bag" asp-action="Index">
+            <div class="card stat-kart kart-hover h-100"><div class="card-body">
+                <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#@ikon" /></svg></span>
+                <div><div class="stat-deger">@deger</div><div class="stat-etiket">@baslik</div></div>
+            </div></div></a></div>
     }
 </div>
 <div class="row g-4">
     <div class="col-lg-7">
-        <div class="d-flex justify-content-between"><h2 class="h5">Onay bekleyen randevular <span class="badge bg-warning text-dark">@Model.BekleyenRandevu</span></h2>
-            <a asp-controller="Randevu" asp-action="Index">Tümü</a></div>
-        <table class="table table-sm align-middle">
-            @foreach (var r in Model.Bekleyenler)
+        <section class="card tablo-kart h-100" aria-labelledby="bekleyenBaslik">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 id="bekleyenBaslik" class="h6 mb-0">Onay bekleyen randevular <span class="badge bg-warning ms-1">@Model.BekleyenRandevu</span></h2>
+                <a class="small" asp-controller="Randevu" asp-action="Index">Tüm randevular</a>
+            </div>
+            @if (!Model.Bekleyenler.Any())
             {
-                <tr>
-                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td><td>@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad</td><td>@r.Veteriner?.AdSoyad</td>
-                    <td class="text-end text-nowrap">
-                        <form asp-controller="Randevu" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Onayla</button></form>
-                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">Detay</a>
-                    </td>
-                </tr>
+                <div class="bos-durum kompakt">
+                    <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#onay" /></svg></span>
+                    <p class="mb-0">Bekleyen randevu yok.</p>
+                </div>
             }
-            @if (!Model.Bekleyenler.Any()) { <tr><td class="text-muted">Bekleyen randevu yok.</td></tr> }
-        </table>
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th scope="col">Tarih</th><th scope="col">Hayvan · hizmet</th><th scope="col">Hekim</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Bekleyenler)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td><td>@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad</td><td>@r.Veteriner?.AdSoyad</td>
+                            <td class="tablo-eylem">
+                                <form asp-controller="Randevu" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Onayla</button></form>
+                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </section>
     </div>
     <div class="col-lg-5">
-        <h2 class="h5">Hizmet bazlı rapor</h2>
-        <p class="text-muted small mb-1">Onaylanan ve tamamlanan randevular (REST API: <code>/api/raporlar/hizmet-ozeti</code>)</p>
-        <table class="table table-sm">
-            <thead><tr><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Ciro</th></tr></thead>
-            @foreach (var r in Model.Rapor) { <tr><td>@r.Hizmet</td><td class="text-end">@r.RandevuSayisi</td><td class="text-end">@r.Ciro.Para()</td></tr> }
-            @if (!Model.Rapor.Any()) { <tr><td colspan="3" class="text-muted">Henüz veri yok.</td></tr> }
-        </table>
+        <section class="card tablo-kart h-100" aria-labelledby="raporBaslik">
+            <div class="card-header">
+                <h2 id="raporBaslik" class="h6 mb-0 d-flex align-items-center gap-2"><svg class="ikon text-success" aria-hidden="true"><use href="/images/ikonlar.svg#rapor" /></svg>Hizmet bazlı rapor</h2>
+                <div class="text-muted small fw-normal mt-1">Onaylanan ve tamamlanan randevular · REST API: <code>/api/raporlar/hizmet-ozeti</code></div>
+            </div>
+            @if (!Model.Rapor.Any())
+            {
+                <div class="bos-durum kompakt"><p class="mb-0">Henüz veri yok.</p></div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th scope="col">Hizmet</th><th scope="col" class="text-end">Randevu</th><th scope="col" class="text-end">Ciro</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Rapor) { <tr><td>@r.Hizmet</td><td class="text-end">@r.RandevuSayisi</td><td class="text-end text-nowrap fw-semibold">@r.Ciro.Para()</td></tr> }
+                    </tbody>
+                </table>
+                </div>
+            }
+        </section>
     </div>
 </div>

@@ -1,11 +1,21 @@
 @model Hizmet
-@{ ViewData["Title"] = "Hizmet Düzenle"; }
-<h1 class="h3 mb-3">Hizmet Düzenle</h1>
-<div class="row"><div class="col-lg-7">
+@{ ViewData["Title"] = "Hizmet düzenle"; }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">Hizmeti düzenle</h1>
+        <p class="alt-baslik">@Model.Ad</p>
+    </div>
+</div>
+<div class="row"><div class="col-lg-8">
+<div class="card form-kart"><div class="card-body">
 <form asp-action="Edit" method="post">
     @if (Model.Id != 0) { <input type="hidden" asp-for="Id" /> }
     <partial name="_Form" model="Model" />
-    <button class="btn btn-success" type="submit">Kaydet</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
-</form></div></div>
+    <div class="form-eylemler">
+        <button class="btn btn-success px-4" type="submit">Kaydet</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+    </div>
+</form>
+</div></div>
+</div></div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

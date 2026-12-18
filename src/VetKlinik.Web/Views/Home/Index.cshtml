@@ -1,74 +1,134 @@
 @using VetKlinik.Web.Models
 @{
-    ViewData["Title"] = "Ana Sayfa";
+    ViewData["Title"] = "Ana sayfa";
     var klinik = ViewBag.Klinik as Klinik;
     var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
     var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
+    var bugun = DateTime.Today.DayOfWeek;
+    string BasHarfler(string ad) => string.Concat(ad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
 }
 
-<div class="p-4 mb-4 bg-success-subtle rounded-3">
-    <h1 class="display-6">Dostunuzun sağlığı için doğru adres 🐶🐱</h1>
-    <p class="lead mb-3">Online randevu alın, evcil hayvanınızın aşı takvimini ve muayene geçmişini tek yerden izleyin.</p>
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <a class="btn btn-success btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
-        <a class="btn btn-outline-success btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
-    }
-    else if (User.IsInRole(Roller.Uye))
-    {
-        <a class="btn btn-success btn-lg" asp-controller="Randevu" asp-action="Create">Randevu Al</a>
-    }
-</div>
+<section class="hero mb-5" aria-labelledby="heroBaslik">
+    <svg class="hero-pati" aria-hidden="true"><use href="/images/ikonlar.svg#pati" /></svg>
+    <div class="position-relative">
+        <span class="hero-etiket"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#pati" /></svg>@(klinik?.Ad ?? "Veteriner Kliniği")</span>
+        <h1 id="heroBaslik" class="mb-3">Dostunuzun sağlığı için<br class="d-none d-md-inline" /> doğru adres</h1>
+        <p class="lead mb-4">Online randevu alın, evcil hayvanınızın aşı takvimini ve muayene geçmişini tek yerden izleyin.</p>
+        <div class="d-flex flex-wrap gap-2">
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-light btn-lg px-4" asp-area="Identity" asp-page="/Account/Register">Hemen üye ol</a>
+                <a class="btn btn-outline-light btn-lg px-4" asp-area="Identity" asp-page="/Account/Login">Giriş yap</a>
+            }
+            else if (User.IsInRole(Roller.Uye))
+            {
+                <a class="btn btn-light btn-lg px-4" asp-controller="Randevu" asp-action="Create"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#takvim" /></svg>Randevu al</a>
+                <a class="btn btn-outline-light btn-lg px-4" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+            }
+            else
+            {
+                <a class="btn btn-light btn-lg px-4" asp-controller="Randevu" asp-action="Index">Randevulara git</a>
+            }
+        </div>
+        <div class="hero-ozellik">
+            <span><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#stetoskop" /></svg>@hizmetler.Count hizmet</span>
+            <span><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#kullanici" /></svg>@veterinerler.Count uzman hekim</span>
+            <span><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#saat" /></svg>Anında uygun saat görüntüleme</span>
+        </div>
+    </div>
+</section>
 
 @if (klinik is not null)
 {
-    <div class="row g-4 mb-4">
+    <div class="row g-4 mb-5">
         <div class="col-md-6">
-            <div class="card h-100"><div class="card-body">
-                <h2 class="h5">@klinik.Ad</h2>
-                <p class="mb-1">📍 @klinik.Adres</p>
-                <p class="mb-1">📞 @klinik.Telefon</p>
-                @if (!string.IsNullOrEmpty(klinik.Eposta)) { <p class="mb-0">✉️ @klinik.Eposta</p> }
+            <div class="card h-100"><div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#klinik" /></svg></span>
+                    <h2 class="h5 mb-0">@klinik.Ad</h2>
+                </div>
+                <ul class="iletisim-liste">
+                    <li><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#konum" /></svg><span><span class="visually-hidden">Adres: </span>@klinik.Adres</span></li>
+                    <li><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#telefon" /></svg><span><span class="visually-hidden">Telefon: </span><a href="tel:@klinik.Telefon.Replace(" ", "")">@klinik.Telefon</a></span></li>
+                    @if (!string.IsNullOrEmpty(klinik.Eposta))
+                    {
+                        <li><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#eposta" /></svg><span><span class="visually-hidden">E-posta: </span><a href="mailto:@klinik.Eposta">@klinik.Eposta</a></span></li>
+                    }
+                </ul>
             </div></div>
         </div>
         <div class="col-md-6">
-            <div class="card h-100"><div class="card-body">
-                <h2 class="h5">Çalışma Saatleri</h2>
-                <table class="table table-sm mb-0">
-                    @foreach (var c in klinik.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
+            <div class="card h-100"><div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#saat" /></svg></span>
+                    <h2 class="h5 mb-0">Çalışma saatleri</h2>
+                </div>
+                <table class="table table-sm saat-tablo mb-0">
+                    <caption class="visually-hidden">Haftalık çalışma saatleri</caption>
+                    <tbody>
+                    @foreach (var gun in Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)))
                     {
-                        <tr><td>@c.Gun.GunAdi()</td><td>@c.AcilisSaati.ToString("HH:mm") - @c.KapanisSaati.ToString("HH:mm")</td></tr>
+                        var c = klinik.CalismaSaatleri.FirstOrDefault(x => x.Gun == gun);
+                        var bugunMu = gun == bugun;
+                        <tr class="@(bugunMu ? "bugun" : "") @(c is null ? "kapali" : "")">
+                            <th scope="row" class="fw-normal">@gun.GunAdi() @if (bugunMu) { <span class="badge bg-success ms-1">Bugün</span> }</th>
+                            <td class="text-end">@(c is null ? "Kapalı" : c.AcilisSaati.ToString("HH:mm") + " – " + c.KapanisSaati.ToString("HH:mm"))</td>
+                        </tr>
                     }
+                    </tbody>
                 </table>
             </div></div>
         </div>
     </div>
 }
 
-<h2 class="h4">Hizmetlerimiz</h2>
-<div class="row g-3 mb-4">
-    @foreach (var h in hizmetler)
+<section class="mb-5" aria-labelledby="hizmetBaslik">
+    <div class="sayfa-baslik mb-3">
+        <h2 id="hizmetBaslik" class="h4 mb-0">Hizmetlerimiz</h2>
+    </div>
+    @if (hizmetler.Count == 0)
     {
-        <div class="col-sm-6 col-lg-4">
-            <div class="card h-100"><div class="card-body">
-                <h3 class="h6">@h.Ad</h3>
-                <p class="text-muted small mb-2">@h.Aciklama</p>
-                <span class="badge bg-secondary">@h.SureDakika dk</span>
-                <span class="badge bg-success">@h.Ucret.Para()</span>
-            </div></div>
-        </div>
+        <div class="card"><div class="bos-durum kompakt"><p class="mb-0">Henüz tanımlı hizmet yok.</p></div></div>
     }
-</div>
+    <div class="row g-3">
+        @foreach (var h in hizmetler)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100 hizmet-kart kart-hover"><div class="card-body d-flex flex-column p-4">
+                    <div class="d-flex align-items-start gap-3 mb-2">
+                        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#@(h.Ad.Contains("Aşı") ? "siringa" : "stetoskop")" /></svg></span>
+                        <div>
+                            <h3 class="h6 mb-1">@h.Ad</h3>
+                            <p class="text-muted small mb-0">@h.Aciklama</p>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3">
+                        <span class="text-muted small"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#saat" /></svg> @h.SureDakika dk</span>
+                        <span class="fiyat">@h.Ucret.Para()</span>
+                    </div>
+                </div></div>
+            </div>
+        }
+    </div>
+</section>
 
-<h2 class="h4">Hekimlerimiz</h2>
-<div class="row g-3">
-    @foreach (var v in veterinerler)
-    {
-        <div class="col-md-6">
-            <div class="card h-100"><div class="card-body">
-                <h3 class="h6">@v.Unvan @v.AdSoyad</h3>
-                @foreach (var u in v.Uzmanliklar) { <span class="badge bg-info text-dark me-1">@u.Ad</span> }
-            </div></div>
-        </div>
-    }
-</div>
+<section aria-labelledby="hekimBaslik">
+    <div class="sayfa-baslik mb-3">
+        <h2 id="hekimBaslik" class="h4 mb-0">Hekimlerimiz</h2>
+    </div>
+    <div class="row g-3">
+        @foreach (var v in veterinerler)
+        {
+            <div class="col-md-6">
+                <div class="card h-100"><div class="card-body d-flex align-items-center gap-3 p-4">
+                    <span class="avatar" aria-hidden="true">@BasHarfler(v.AdSoyad)</span>
+                    <div>
+                        <h3 class="h6 mb-0">@v.AdSoyad</h3>
+                        <div class="text-muted small mb-2">@v.Unvan</div>
+                        @foreach (var u in v.Uzmanliklar) { <span class="badge bg-success me-1">@u.Ad</span> }
+                    </div>
+                </div></div>
+            </div>
+        }
+    </div>
+</section>

@@ -1,13 +1,21 @@
 @model Klinik
-@{ ViewData["Title"] = "Klinik Sil"; }
-<h1 class="h3 text-danger">Klinik Sil</h1>
-<p><strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?</p>
-@if (Model.Hizmetler.Count > 0 || Model.Veterinerler.Count > 0)
-{
-    <div class="alert alert-warning">Bu klinikte @Model.Hizmetler.Count hizmet ve @Model.Veterinerler.Count hekim kayıtlı; önce onlar silinmeden klinik silinemez.</div>
-}
-<form asp-action="Delete" method="post">
-    <input type="hidden" name="id" value="@Model.Id" />
-    <button class="btn btn-danger" type="submit">Evet, sil</button>
-    <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
-</form>
+@{ ViewData["Title"] = "Klinik sil"; }
+<div class="card sil-kart mx-auto my-3"><div class="card-body p-4 p-md-5">
+    <div class="d-flex align-items-start gap-3">
+        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#uyari" /></svg></span>
+        <div class="flex-grow-1">
+            <h1 class="h4 mb-2">Kliniği sil</h1>
+            <p class="mb-0"><strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?</p>
+        </div>
+    </div>
+    @if (Model.Hizmetler.Count > 0 || Model.Veterinerler.Count > 0)
+    {
+        <div class="alert alert-warning mt-4 mb-0">Bu klinikte @Model.Hizmetler.Count hizmet ve @Model.Veterinerler.Count hekim kayıtlı; önce onlar silinmeden klinik silinemez.</div>
+    }
+    <form asp-action="Delete" method="post" class="form-eylemler">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button class="btn btn-danger" type="submit">Evet, sil</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        <span class="small text-muted ms-sm-auto">Bu işlem geri alınamaz.</span>
+    </form>
+</div></div>

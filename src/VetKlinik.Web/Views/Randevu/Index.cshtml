@@ -1,41 +1,58 @@
 @model List<Randevu>
 @{
-    ViewData["Title"] = "Randevular";
+    ViewData["Title"] = User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular";
     var uye = User.IsInRole(Roller.Uye);
     var yonetici = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
     var durum = ViewBag.Durum as RandevuDurumu?;
+    var randevuAlabilir = uye || User.IsInRole(Roller.Admin);
 }
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">@(uye ? "Randevularım" : "Randevular")</h1>
-    @if (uye || User.IsInRole(Roller.Admin)) { <a class="btn btn-success" asp-action="Create">+ Randevu Al</a> }
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">@(uye ? "Randevularım" : "Randevular")</h1>
+        <p class="alt-baslik">@Model.Count kayıt@(durum is null ? "" : " · " + durum.Value.Ad())</p>
+    </div>
+    @if (randevuAlabilir) { <a class="btn btn-success" asp-action="Create"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#arti" /></svg>Randevu al</a> }
 </div>
-<div class="mb-3">
-    <a class="btn btn-sm @(durum is null ? "btn-dark" : "btn-outline-dark")" asp-action="Index">Tümü</a>
+<nav class="filtre-cubugu" aria-label="Duruma göre filtrele">
+    <a class="btn btn-sm @(durum is null ? "btn-dark" : "btn-outline-dark")" aria-current="@(durum is null ? "true" : null)" asp-action="Index">Tümü</a>
     @foreach (var d in Enum.GetValues<RandevuDurumu>())
     {
-        <a class="btn btn-sm @(durum == d ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-route-durum="@d">@d.Ad()</a>
+        <a class="btn btn-sm @(durum == d ? "btn-dark" : "btn-outline-dark")" aria-current="@(durum == d ? "true" : null)" asp-action="Index" asp-route-durum="@d">@d.Ad()</a>
     }
-</div>
-<table class="table table-hover align-middle">
-    <thead><tr><th>Tarih / Saat</th><th>Hayvan</th>@if (!uye) { <th>Sahip</th> }<th>Hizmet</th><th>Hekim</th><th>Ücret</th><th>Durum</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var r in Model)
-    {
-        <tr>
-            <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")<div class="text-muted small">@r.SureDakika dk</div></td>
-            <td>@r.EvcilHayvan?.Ad</td>
-            @if (!uye) { <td>@r.EvcilHayvan?.Sahip?.AdSoyad</td> }
-            <td>@r.Hizmet?.Ad</td><td>@r.Veteriner?.AdSoyad</td><td>@r.Ucret.Para()</td>
-            <td><span class="badge @r.Durum.Rozet()">@r.Durum.Ad()</span></td>
-            <td class="text-end text-nowrap">
-                @if (yonetici && r.Durum == RandevuDurumu.Bekliyor)
-                {
-                    <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Onayla</button></form>
-                }
-                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@r.Id">Detay</a>
-            </td>
-        </tr>
-    }
-    @if (Model.Count == 0) { <tr><td colspan="8" class="text-muted">Kayıt bulunamadı.</td></tr> }
-    </tbody>
-</table>
+</nav>
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="bos-durum">
+        <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#takvim" /></svg></span>
+        <div class="bos-baslik">@(durum is null ? "Henüz randevu yok" : "Bu durumda randevu yok")</div>
+        <p>@(durum is null ? (uye ? "İlk randevunuzu birkaç adımda oluşturabilirsiniz." : "Oluşturulan randevular burada listelenir.") : "Başka bir filtre seçmeyi deneyin.")</p>
+        @if (randevuAlabilir && durum is null) { <a class="btn btn-success" asp-action="Create">Randevu al</a> }
+    </div></div>
+}
+else
+{
+    <div class="card tablo-kart"><div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th scope="col">Tarih / saat</th><th scope="col">Hayvan</th>@if (!uye) { <th scope="col">Sahip</th> }<th scope="col">Hizmet</th><th scope="col">Hekim</th><th scope="col" class="text-end">Ücret</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td class="text-nowrap"><span class="fw-semibold">@r.BaslangicZamani.ToString("dd.MM.yyyy")</span> @r.BaslangicZamani.ToString("HH:mm")<div class="text-muted small">@r.SureDakika dk</div></td>
+                    <td>@r.EvcilHayvan?.Ad</td>
+                    @if (!uye) { <td>@r.EvcilHayvan?.Sahip?.AdSoyad</td> }
+                    <td>@r.Hizmet?.Ad</td><td>@r.Veteriner?.AdSoyad</td><td class="text-end text-nowrap">@r.Ucret.Para()</td>
+                    <td><span class="badge durum @r.Durum.Rozet()">@r.Durum.Ad()</span></td>
+                    <td class="tablo-eylem">
+                        @if (yonetici && r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Onayla</button></form>
+                        }
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@r.Id">Detay</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div></div>
+}

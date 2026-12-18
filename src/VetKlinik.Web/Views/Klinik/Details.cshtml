@@ -1,22 +1,49 @@
 @model Klinik
 @{ ViewData["Title"] = Model.Ad; }
-<h1 class="h3">@Model.Ad</h1>
-<p class="text-muted">@Model.Adres · @Model.Telefon @Model.Eposta</p>
-<div class="row g-4">
-    <div class="col-md-5">
-        <div class="d-flex justify-content-between"><h2 class="h5">Çalışma Saatleri</h2><a asp-action="CalismaSaatleri" asp-route-id="@Model.Id">Düzenle</a></div>
-        <table class="table table-sm">
-        @foreach (var c in Model.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
-        {
-            <tr><td>@c.Gun.GunAdi()</td><td>@c.AcilisSaati.ToString("HH:mm") - @c.KapanisSaati.ToString("HH:mm")</td></tr>
-        }
-        </table>
+<div class="sayfa-baslik">
+    <div>
+        <h1 class="h3">@Model.Ad</h1>
+        <p class="alt-baslik">@Model.Adres · @Model.Telefon@(string.IsNullOrEmpty(Model.Eposta) ? "" : " · " + Model.Eposta)</p>
     </div>
-    <div class="col-md-7">
-        <h2 class="h5">Hizmetler</h2>
-        <ul>@foreach (var h in Model.Hizmetler) { <li>@h.Ad — @h.SureDakika dk, @h.Ucret.Para()</li> }</ul>
-        <h2 class="h5">Veterinerler</h2>
-        <ul>@foreach (var v in Model.Veterinerler) { <li>@v.Unvan @v.AdSoyad</li> }</ul>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-success" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
     </div>
 </div>
-<a class="btn btn-outline-secondary mt-3" asp-action="Index">Listeye dön</a>
+<div class="row g-4">
+    <div class="col-md-5">
+        <section class="card h-100" aria-labelledby="saatBaslik">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 id="saatBaslik" class="h6 mb-0">Çalışma saatleri</h2>
+                <a class="small" asp-action="CalismaSaatleri" asp-route-id="@Model.Id">Saatleri düzenle</a>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm saat-tablo mb-0">
+                    <tbody>
+                    @foreach (var c in Model.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
+                    {
+                        <tr><th scope="row" class="fw-normal">@c.Gun.GunAdi()</th><td class="text-end">@c.AcilisSaati.ToString("HH:mm") – @c.KapanisSaati.ToString("HH:mm")</td></tr>
+                    }
+                    @if (!Model.CalismaSaatleri.Any()) { <tr><td class="text-muted">Çalışma saati tanımlı değil.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-7">
+        <section class="card mb-4" aria-labelledby="klinikHizmetBaslik">
+            <div class="card-header"><h2 id="klinikHizmetBaslik" class="h6 mb-0">Hizmetler <span class="badge bg-secondary ms-1">@Model.Hizmetler.Count</span></h2></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var h in Model.Hizmetler) { <li class="list-group-item d-flex justify-content-between gap-2"><span>@h.Ad</span><span class="text-muted text-nowrap">@h.SureDakika dk · @h.Ucret.Para()</span></li> }
+                @if (Model.Hizmetler.Count == 0) { <li class="list-group-item text-muted">Hizmet yok.</li> }
+            </ul>
+        </section>
+        <section class="card" aria-labelledby="klinikVetBaslik">
+            <div class="card-header"><h2 id="klinikVetBaslik" class="h6 mb-0">Veterinerler <span class="badge bg-secondary ms-1">@Model.Veterinerler.Count</span></h2></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var v in Model.Veterinerler) { <li class="list-group-item">@v.AdSoyad <span class="text-muted small">@v.Unvan</span></li> }
+                @if (Model.Veterinerler.Count == 0) { <li class="list-group-item text-muted">Hekim yok.</li> }
+            </ul>
+        </section>
+    </div>
+</div>

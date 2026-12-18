@@ -108,6 +108,8 @@ Uygulama `http://localhost:5101` adresinde açılır. İlk açılışta migratio
 
 > Parola kuralları ödevin admin parolası (`sau`) nedeniyle bilinçli olarak gevşetilmiştir (en az 3 karakter).
 
+> Sunucuyu `dotnet run` ile başlatın; varsayılan başlatma profilini (`Development`) kullanır. Bir hesaba art arda 5 hatalı parola girilirse hesap birkaç dakika kilitlenir.
+
 ## 4. Ekran Görüntüleri
 
 | | |
@@ -120,6 +122,8 @@ Uygulama `http://localhost:5101` adresinde açılır. İlk açılışta migratio
 | ![Randevu al](docs/ekran/11-randevu-al.png) **Randevu al**: jQuery ile REST API'den uygun hekim/saatler | ![Randevularım](docs/ekran/12-randevularim.png) **Üye: randevularım** |
 | ![Veteriner randevuları](docs/ekran/13-veteriner-randevulari.png) **Veteriner: yalnızca kendi randevuları** | ![Muayene notu](docs/ekran/14-muayene-notu.png) **Tamamlanan randevu ve muayene notu** |
 | ![Yetki](docs/ekran/15-yetki-404.png) **Yetki:** başka üyenin hayvanının id'si yazılınca 404 | |
+
+Beş denetçinin (gereksinimler, arka uç, güvenlik, QA, arayüz) bulguları ve yapılan düzeltmeler [docs/denetim-raporu.md](docs/denetim-raporu.md) dosyasında.
 
 ## 5. REST API
 
@@ -259,7 +263,7 @@ src/VetKlinik.Web/
   Views/ Areas/Identity/            Razor görünümleri, Türkçe giriş / üye ol sayfaları
   wwwroot/js/randevu.js             jQuery ile dinamik randevu saati seçimi
 tools/McpOrnekIstemci/              örnek MCP istemcisi
-docs/                               ekran görüntüleri ve MCP istemci çıktısı
+docs/                               ekran görüntüleri, denetim raporu ve MCP istemci çıktısı
 ```
 
 Doğrulama hem istemci tarafında (jQuery Validation + unobtrusive, `DataAnnotations`'tan üretilir) hem sunucu tarafında (`ModelState` ve servis kuralları) yapılır.

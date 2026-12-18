@@ -2,12 +2,13 @@
 @{
     ViewData["Title"] = "Hata";
 }
-
-<h1 class="text-danger">Bir hata oluştu.</h1>
-<p>İsteğiniz işlenirken beklenmeyen bir sorunla karşılaşıldı. Lütfen daha sonra tekrar deneyin.</p>
-
-@if (Model.ShowRequestId)
-{
-    <p><strong>İstek No:</strong> <code>@Model.RequestId</code></p>
-}
-<a class="btn btn-success" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+<div class="card durum-sayfa"><div class="card-body p-5">
+    <span class="ikon-kutu"><svg class="ikon" aria-hidden="true"><use href="/images/ikonlar.svg#uyari" /></svg></span>
+    <h1 class="h3">Bir hata oluştu</h1>
+    <p class="text-muted">İsteğiniz işlenirken beklenmeyen bir sorunla karşılaşıldı. Lütfen daha sonra tekrar deneyin.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small"><strong>İstek no:</strong> <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-success mt-2" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+</div></div>
